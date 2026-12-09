@@ -8,6 +8,10 @@
   });
 
   var PRESETS = ["بذاكر", "بلعب", "بسكرول", "هنام", "باكل", "في الشغل", "في الطريق", "فاضي", "مشغول", "زهقان"];
+  var SICON = { "بذاكر": "📚", "بلعب": "🎮", "بسكرول": "📱", "هنام": "😴", "باكل": "🍽️",
+    "في الشغل": "💼", "في الطريق": "🚶", "فاضي": "🫧", "مشغول": "🔒", "زهقان": "🥱" };
+  function sIco(t) { return SICON[t] || "💬"; }
+  function sLabel(t) { return t ? sIco(t) + " " + t : "مش محدد"; }
   var MOODS = [
     { k: "😊", t: "مبسوط" }, { k: "😌", t: "رايق" }, { k: "🥰", t: "حبيب" },
     { k: "😐", t: "عادي" }, { k: "😔", t: "مخنوق" }, { k: "😤", t: "متضايق" },
@@ -249,7 +253,7 @@
   function statusLine() {
     var p = S.partner || {};
     if (!p.status_text) return '<span class="muted">مش محدد</span>';
-    return esc(p.status_text) + (p.status_at ? ' <span class="muted small">· ' + esc(fmtTime(p.status_at)) + "</span>" : "");
+    return esc(sLabel(p.status_text)) + (p.status_at ? ' <span class="muted small">· ' + esc(fmtTime(p.status_at)) + "</span>" : "");
   }
   async function moodsToday() {
     var r = await sb.from("moods").select("user_id,mood").eq("couple_id", S.couple.id).eq("day", todayKey());
@@ -287,15 +291,22 @@
       : '<div class="card empty">مفيش مواعيد قريبة</div>';
 
     $("#page").innerHTML =
-      '<div class="card hero">' +
-        '<div class="cd-label">حالتي دلوقتي</div>' +
-        '<div class="status-big" id="my-status">' + (S.profile.status_text ? esc(S.profile.status_text) : "مش محدد") + "</div>" +
+      '<div class="duo">' +
+        '<div class="card duo-card hero">' +
+          '<div class="duo-label">أنا دلوقتي</div>' +
+          '<div class="duo-status" id="my-status">' + esc(sLabel(S.profile.status_text)) + "</div>" +
+          (S.profile.status_at ? '<div class="duo-time">' + esc(fmtTime(S.profile.status_at)) + "</div>" : "") +
+        "</div>" +
+        '<div class="card duo-card">' +
+          '<div class="duo-label">' + esc((S.partner && S.partner.display_name) || "شريكك") + " دلوقتي</div>" +
+          '<div class="duo-status">' + statusLine() + "</div>" +
+        "</div>" +
+      "</div>" +
+      '<div class="card">' +
         '<div class="chips" id="chips"></div>' +
         '<div class="inline-add"><input id="status-custom" type="text" maxlength="60" placeholder="أو اكتب حاجة تانية…">' +
         '<button class="btn btn-primary btn-sm" id="status-set">حدد</button></div>' +
       "</div>" +
-      '<div class="card tight"><div class="row between"><span class="muted small">' + esc((S.partner && S.partner.display_name) || "شريكك") + " دلوقتي</span>" +
-        '<span>' + statusLine() + "</span></div></div>" +
       '<div class="card tight"><div class="row between" style="margin-bottom:10px"><span class="muted small">مزاجي اليوم</span>' +
         '<span class="small">' + (moodTheirs ? "مزاجه: " + esc(moodTheirs) : '<span class="muted">لسه محددش</span>') + "</span></div>" +
         '<div class="chips" id="mood-chips"></div></div>' +
@@ -309,10 +320,10 @@
 
     var chips = $("#chips");
     chips.innerHTML = PRESETS.map(function (p) {
-      return '<button class="chip' + (S.profile.status_text === p ? " on" : "") + '">' + esc(p) + "</button>";
+      return '<button class="chip' + (S.profile.status_text === p ? " on" : "") + '" data-s="' + esc(p) + '">' + sIco(p) + " " + esc(p) + "</button>";
     }).join("");
     Array.prototype.forEach.call(chips.children, function (b) {
-      b.addEventListener("click", function () { setStatus(b.textContent); });
+      b.addEventListener("click", function () { setStatus(b.getAttribute("data-s")); });
     });
     $("#status-set").addEventListener("click", function () { setStatus($("#status-custom").value); });
     $("#status-custom").addEventListener("keydown", function (e) { if (e.key === "Enter") setStatus(e.target.value); });
@@ -363,7 +374,7 @@
         '<div class="ico">' + ico + '</div><div class="tt">' + esc(title) + '</div><div class="ts">' + esc(sub) + "</div></button>";
     }
     var tiles =
-      tile("💬", "حالتي دلوقتي", S.profile.status_text || "مش محدد", "status") +
+      tile(sIco(S.profile.status_text), "حالتي دلوقتي", sLabel(S.profile.status_text), "status") +
       tile("🙂", "مزاج اليوم", "مزاجك ومزاجه", "mood") +
       tile("❓", "سؤال اليوم", "سؤال كل يوم", "question") +
       tile("🤍", "امتنان", "شكراً على…", "gratitude") +
@@ -473,14 +484,14 @@
 
   function renderStatusPage() {
     $("#page").innerHTML = '<div class="card"><div class="cd-label">أنا دلوقتي</div>' +
-      '<div class="status-big">' + (S.profile.status_text ? esc(S.profile.status_text) : "مش محدد") + "</div>" +
+      '<div class="status-big">' + esc(sLabel(S.profile.status_text)) + "</div>" +
       '<div class="chips" id="chips"></div>' +
       '<div class="inline-add"><input id="status-custom" type="text" maxlength="60" placeholder="أو اكتب حاجة تانية…">' +
       '<button class="btn btn-primary btn-sm" id="status-set">حدد</button></div></div>' +
       '<div class="card tight"><div class="row between"><span class="muted small">' + esc((S.partner && S.partner.display_name) || "شريكك") + " دلوقتي</span><span>" + statusLine() + "</span></div></div>";
     var chips = $("#chips");
-    chips.innerHTML = PRESETS.map(function (p) { return '<button class="chip' + (S.profile.status_text === p ? " on" : "") + '">' + esc(p) + "</button>"; }).join("");
-    Array.prototype.forEach.call(chips.children, function (b) { b.addEventListener("click", function () { setStatus(b.textContent); }); });
+    chips.innerHTML = PRESETS.map(function (p) { return '<button class="chip' + (S.profile.status_text === p ? " on" : "") + '" data-s="' + esc(p) + '">' + sIco(p) + " " + esc(p) + "</button>"; }).join("");
+    Array.prototype.forEach.call(chips.children, function (b) { b.addEventListener("click", function () { setStatus(b.getAttribute("data-s")); }); });
     $("#status-set").addEventListener("click", function () { setStatus($("#status-custom").value); });
   }
 
