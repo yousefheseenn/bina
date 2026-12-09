@@ -187,6 +187,27 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast("اتنسخ"); }, function () { toast(t); });
     else toast(t);
   }
+  function openUnpair() { $("#sheet-unpair").hidden = false; }
+  async function doUnpair() {
+    $("#sheet-unpair").hidden = true;
+    var cid = S.couple ? S.couple.id : null;
+    try {
+      if (cid) {
+        var ls = await sb.storage.from("photos").list(cid, { limit: 200 });
+        if (!ls.error && ls.data && ls.data.length) {
+          await sb.storage.from("photos").remove(ls.data.map(function (f) { return cid + "/" + f.name; }));
+        }
+      }
+    } catch (e) {}
+    var r = await sb.rpc("unpair");
+    if (r.error) return toast("مش اتعمل: " + errMsg(r.error));
+    clearInterval(watchTimer); clearInterval(S.poll);
+    if (S.ch) { try { sb.removeChannel(S.ch); } catch (e) {} S.ch = null; }
+    S.couple = null; S.partner = null; S.route = { name: "home", kind: null };
+    if (S.profile) { S.profile.couple_id = null; S.profile.status_text = null; }
+    toast("اتفك الربط، والمساحة المشتركة اتمسحت");
+    renderPairChoice();
+  }
   async function doSignOut() {
     clearInterval(watchTimer); clearInterval(S.poll);
     if (S.ch) { try { sb.removeChannel(S.ch); } catch (e) {} S.ch = null; }
@@ -218,6 +239,10 @@
     $("#set-date-save").addEventListener("click", saveDate);
     $("#set-copy-code").addEventListener("click", function () { copy(S.couple.invite_code); });
     $("#btn-signout").addEventListener("click", doSignOut);
+    var su = $("#set-unpair"); if (su) su.addEventListener("click", openUnpair);
+    var uc = $("#unpair-cancel"); if (uc) uc.addEventListener("click", function () { $("#sheet-unpair").hidden = true; });
+    var uc2 = $("#unpair-cancel2"); if (uc2) uc2.addEventListener("click", function () { $("#sheet-unpair").hidden = true; });
+    var ug = $("#unpair-go"); if (ug) ug.addEventListener("click", doUnpair);
     $$(".sheet").forEach(function (sh) { sh.addEventListener("click", function (e) { if (e.target === sh) sh.hidden = true; }); });
   }
 
@@ -235,6 +260,7 @@
     refresh();
   }
   function refresh() {
+    if (!S.couple) { renderPairChoice(); return; }
     var n = S.route.name, k = S.route.kind;
     if (n === "home") return renderHome();
     if (n === "hub") return renderHub();
@@ -737,9 +763,11 @@
         '<div class="li"><div class="txt"><div class="tt">عناصر مشتركة</div></div><span class="muted">' + (counts.count || 0) + "</span></div>" +
       "</div>" +
       '<div class="card"><div class="muted small">مفيش لوكيشن في التطبيق ده خالص: لا GPS ولا خرائط ولا إحداثيات.</div></div>' +
-      '<button class="btn btn-danger btn-block" id="me-out">خروج</button>';
+      '<button class="btn btn-soft btn-block" id="me-unpair" style="margin-bottom:10px">إلغاء الربط</button>' +
+      '<button class="btn btn-link btn-block" id="me-out">خروج من الحساب</button>';
     $("#me-cd").addEventListener("click", function () { go("countdown"); });
     $("#me-out").addEventListener("click", doSignOut);
+    var mu = $("#me-unpair"); if (mu) mu.addEventListener("click", openUnpair);
   }
 
   async function saveName() {
