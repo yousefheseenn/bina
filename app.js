@@ -307,13 +307,25 @@
     if (p && !p.classList.contains("page-in")) { p.innerHTML = skeleton(); animatePage(); }
     refresh();
   }
+  function slowFallback() {
+    var p = $("#page");
+    if (!p || !p.querySelector(".sk-card")) return;
+    p.innerHTML = '<div class="card center"><div style="font-size:15px;font-weight:600;margin-bottom:6px">النت بطيء شوية</div>' +
+      '<div class="muted small">ماوصلناش للبيانات. جرّب تاني، ولو النت رجع تمام هتلاقي كل حاجة زي ما هي.</div>' +
+      '<button class="btn btn-primary btn-block" id="slow-retry" style="margin-top:12px">حاول تاني</button></div>';
+    var b = $("#slow-retry");
+    if (b) b.addEventListener("click", function () { refresh(); });
+  }
   function refresh() {
     if (!S.couple) { renderPairChoice(); return; }
     netOn();
+    clearTimeout(S.wd);
+    S.wd = setTimeout(slowFallback, 7000);
     var p;
-    try { p = refreshPages(); } catch (e) { netOff(); throw e; }
-    if (p && p.then) return p.then(function (r) { animatePage(); netOff(); return r; }, function (e) { animatePage(); netOff(); throw e; });
-    animatePage(); netOff(); return p;
+    try { p = refreshPages(); } catch (e) { clearTimeout(S.wd); netOff(); throw e; }
+    if (p && p.then) return p.then(function (r) { clearTimeout(S.wd); animatePage(); netOff(); return r; },
+      function (e) { clearTimeout(S.wd); slowFallback(); netOff(); throw e; });
+    clearTimeout(S.wd); animatePage(); netOff(); return p;
   }
   function refreshPages() {
     var n = S.route.name, k = S.route.kind;
@@ -1227,8 +1239,19 @@
     if ((evt === "SIGNED_OUT" || !session) && S.bound) { clearInterval(S.poll); showScreen("screen-auth"); }
   });
   (async function boot() {
-    var s = await sb.auth.getSession();
-    if (s.data && s.data.session) await afterLogin(); else showScreen("screen-auth");
+    var bootTimer = setTimeout(function () {
+      var el = document.querySelector(".screen.active");
+      if (!el || el.id === "screen-auth") { try { showScreen("screen-auth"); } catch (e) {} }
+    }, 9000);
+    try {
+      var s = await sb.auth.getSession();
+      if (s.data && s.data.session) await afterLogin(); else showScreen("screen-auth");
+      clearTimeout(bootTimer);
+    } catch (e) {
+      clearTimeout(bootTimer);
+      try { showScreen("screen-auth"); } catch (e2) {}
+      toast("مش عارفين نوصل، جرّب تحديث الصفحة");
+    }
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });
     }
