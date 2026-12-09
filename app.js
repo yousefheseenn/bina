@@ -361,7 +361,7 @@
       quran: "المصحف", surah: "المصحف", adhkar: "أذكاري", prayers: "صلواتنا", wird: "وردنا",
       nudge: "افتكرتك", remind: "ذكرني", counter: "عدّاد استغفارنا", ayah: "آية اليوم",
       dua: "دعوتنا", notifs: "الإشعارات", piggy: "حصالة",
-      verse: "وصّل الآية", memory: "ذاكرة الأذكار", wirdrace: "سباق الورد"
+      verse: "وصّل الآية", memory: "ذاكرة الأذكار", wirdrace: "سباق الورد", wordgame: "كلمة و آيتها"
     };
     $("#appbar-title").textContent = kind ? KINDS[kind].t : (titles[name] || "بينا");
     $("#back-btn").hidden = (name === "home" || name === "hub" || name === "me");
@@ -598,6 +598,93 @@
       '<div class="card"><div class="muted small">اضغط كرتين: نص الذكر وأوله من نفس الذكر. النص من حصن المسلم زي ما هو.</div></div>';
     mgPaint();
   }
+  function wNorm(s) {
+    return String(s || "").replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, "")
+      .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627").replace(/\u0649/g, "\u064A").replace(/\u0629/g, "\u0647");
+  }
+  async function wordQuestions() {
+    var seed = gSeed("wq" + (S.couple ? S.couple.id : "") + dayIndex());
+    var r = rng(seed);
+    var surahs = shuffle(G_SURAHS.slice(), r).slice(0, 4);
+    var pool = [];
+    for (var i = 0; i < surahs.length; i++) {
+      var d = await loadSurah(surahs[i]);
+      (d.ayahs || []).forEach(function (a) {
+        if (a.t && a.t.length > 40 && a.t.length < 180) pool.push({ name: d.name, a: a.n, t: a.t });
+      });
+    }
+    shuffle(pool, r);
+    var qs = [];
+    for (var j = 0; j < pool.length && qs.length < 5; j++) {
+      var q = pool[j];
+      var words = q.t.split(" ").filter(function (w) { return wNorm(w).length >= 4; });
+      if (!words.length) continue;
+      var word = words[Math.floor(r() * words.length)];
+      var key = wNorm(word);
+      var others = pool.filter(function (x) { return x.t !== q.t && wNorm(x.t).indexOf(key) < 0 && x.t.length > 40; });
+      shuffle(others, r);
+      if (others.length < 2) continue;
+      qs.push({ word: word, opts: shuffle([q.t, others[0].t, others[1].t], r), ref: q.name + " · آية " + arNum(q.a), right: q.t });
+    }
+    return qs;
+  }
+  var WG = { day: null, qs: null, i: 0, score: 0, pick: null, done: false };
+  async function renderWordGame() {
+    var pg = $("#page");
+    if (WG.day !== dayIndex()) { WG = { day: dayIndex(), qs: null, i: 0, score: 0, pick: null, done: false }; }
+    if (!WG.qs) {
+      pg.innerHTML = '<div class="card"><div class="muted small">لحظة… بنجهز ٥ كلمات من المصحف</div></div>';
+      WG.qs = await wordQuestions();
+    }
+    var rows = await gameRows("wordgame");
+    var theirs = rows.find(function (x) { return x.user_id !== S.user.id; });
+    var them = '<div class="card tight"><div class="row between"><span class="small">' + esc(partnerName2()) + '</span><span class="pg-count">' +
+      (theirs ? theirs.score + " من " + theirs.total : "لسه ما لعبش") + "</span></div></div>";
+    if (!WG.qs.length) {
+      pg.innerHTML = '<div class="card"><div class="muted small">مش لاقي كلمات كفاية النهاردة، جرّب تاني بعد شوية.</div></div>';
+      return;
+    }
+    if (WG.done) {
+      pg.innerHTML = '<div class="card center"><div class="gbig">' + WG.score + " من " + WG.qs.length + "</div>" +
+        '<div class="muted small">' + (WG.score === WG.qs.length ? "كله صح" : "جرّب تاني وتطلع أحسن") + "</div></div>" + them +
+        '<button class="btn btn-primary btn-block" id="wg-again">العب تاني</button>' +
+        '<div class="card"><div class="muted small">كل الآيات من المصحف زي ما هي، والكلمة موجودة في آية واحدة بس من التلاتة.</div></div>';
+      $("#wg-again").addEventListener("click", function () { WG = { day: dayIndex(), qs: null, i: 0, score: 0, pick: null, done: false }; refresh(); });
+      return;
+    }
+    var q = WG.qs[WG.i];
+    var opts = q.opts.map(function (o) {
+      var cls = "vopt wopt";
+      if (WG.pick) {
+        if (o === q.right) cls += " good";
+        else if (o === WG.pick) cls += " bad";
+      }
+      return '<button class="' + cls + '" data-o="' + esc(o) + '">' + esc(o) + "</button>";
+    }).join("");
+    pg.innerHTML =
+      '<div class="card"><div class="row between"><span class="cd-label">كلمة و آيتها</span><span class="pg-count">' +
+      arNum(WG.i + 1) + " من " + arNum(WG.qs.length) + "</span></div>" +
+      '<div class="muted small" style="margin-top:8px">الكلمة دي في أنهي آية؟</div>' +
+      '<div class="vhead wword">' + esc(q.word) + "</div>" +
+      '<div class="vopts">' + opts + "</div>" +
+      (WG.pick ? '<div class="vref">' + esc(q.ref) + "</div>" +
+        '<button class="btn btn-primary btn-block" id="wg-next">' + (WG.i + 1 < WG.qs.length ? "اللي بعده" : "شوف النتيجة") + "</button>" : "") +
+      "</div>" + them;
+    if (WG.pick) {
+      $("#wg-next").addEventListener("click", async function () {
+        if (WG.i + 1 < WG.qs.length) { WG.i++; WG.pick = null; refresh(); }
+        else { WG.done = true; await saveScore("wordgame", WG.score, WG.qs.length); refresh(); }
+      });
+    } else {
+      $$("#page .wopt").forEach(function (b) {
+        b.addEventListener("click", function () {
+          WG.pick = b.getAttribute("data-o");
+          if (WG.pick === q.right) WG.score++;
+          refresh();
+        });
+      });
+    }
+  }
   async function renderWirdRace() {
     var pg = $("#page");
     var days = [];
@@ -668,6 +755,7 @@
     if (n === "verse") return renderVerseGame();
     if (n === "memory") return renderMemoryGame();
     if (n === "wirdrace") return renderWirdRace();
+    if (n === "wordgame") return renderWordGame();
     if (k) return renderItems(k);
   }
 
@@ -976,10 +1064,11 @@
         row("🕊️", "دعوتنا", "دعوة كل واحد للتاني", "dua"),
         row("📿", "عدّاد استغفارنا", "عدّاد واحد للاتنين", "counter")
       ] },
-      { t: "ألعابنا", rows: [
+      { t: "ألعابنا", games: [
         row("🔗", "وصّل الآية", "٥ أسئلة من المصحف", "verse"),
         row("🃏", "ذاكرة الأذكار", "طابق نص الذكر", "memory"),
-        row("🏁", "سباق الورد", "مين خلّص ورده الأول", "wirdrace")
+        row("🏁", "سباق الورد", "مين خلّص ورده الأول", "wirdrace"),
+        row("🔤", "كلمة و آيتها", "اختار الآية اللي فيها الكلمة", "wordgame")
       ] },
       { t: "حاجاتنا", rows: [
         row("📝", "ملاحظات", (notes.count || 0) ? notes.count + " ملاحظة" : "لسه فاضية", "notes"),
@@ -992,6 +1081,11 @@
       ] }
     ];
     $("#page").innerHTML = groups.map(function (g) {
+      if (g.games) {
+        return '<details class="hgames"><summary class="hrow"><span class="hico">🎮</span><span class="ht">ألعابنا</span>' +
+          '<span class="hs">' + arNum(g.games.length) + ' ألعاب بينكم</span><span class="hchev">›</span></summary>' +
+          g.games.join("") + "</details>";
+      }
       return '<div class="hsec">' + esc(g.t) + '</div><div class="hgroup">' + g.rows.join("") + "</div>";
     }).join("");
     $$("#page .hrow").forEach(function (b) {
