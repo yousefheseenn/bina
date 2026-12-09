@@ -72,7 +72,7 @@ hr{border:0;border-top:1px solid rgba(120,90,100,.12);margin:22px 0}
 .seg-btn.active{background:rgba(255,255,255,.95);color:var(--accent);box-shadow:0 2px 10px rgba(58,38,48,.08)}
 .field{display:block;margin-bottom:15px}
 .field>span{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-bottom:8px}
-input[type=text],input[type=email],input[type=password],input[type=date],textarea{
+input[type=text],input[type=email],input[type=tel],input[type=password],input[type=date],textarea{
   width:100%;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.55);
   border-radius:17px;padding:13px 16px;font:inherit;color:var(--ink);outline:none;
   transition:background .15s,border-color .15s;
