@@ -337,10 +337,27 @@
       return d > 0 ? d : 0;
     } catch (e) { return 0; }
   }
+  function relTime(iso) {
+    try {
+      var d = (Date.now() - new Date(iso).getTime()) / 1000;
+      if (d < 90) return "دلوقتي";
+      if (d < 3600) return "من " + Math.floor(d / 60) + " د";
+      if (d < 86400) return "من " + Math.floor(d / 3600) + " س";
+      return "من " + Math.floor(d / 86400) + " يوم";
+    } catch (e) { return ""; }
+  }
+  function togetherText() {
+    var d = togetherDays();
+    if (!d) return "";
+    if (d === 1) return "مع بعض من يوم واحد";
+    if (d === 2) return "مع بعض من يومين";
+    if (d <= 10) return "مع بعض من " + d + " أيام";
+    return "مع بعض من " + d + " يوم";
+  }
   function statusLine() {
     var p = S.partner || {};
     if (!p.status_text) return '<span class="muted">مش محدد</span>';
-    return esc(sLabel(p.status_text)) + (p.status_at ? ' <span class="muted small">· ' + esc(fmtTime(p.status_at)) + "</span>" : "");
+    return esc(sLabel(p.status_text)) + (p.status_at ? ' <span class="muted small">· ' + esc(relTime(p.status_at)) + "</span>" : "");
   }
   async function moodsToday() {
     var r = await sb.from("moods").select("user_id,mood").eq("couple_id", S.couple.id).eq("day", todayKey());
@@ -353,9 +370,10 @@
       moodsToday(),
       sb.from("daily_answers").select("user_id").eq("couple_id", S.couple.id).eq("day", todayKey()),
       sb.from("items").select("id,title,due_date").eq("couple_id", S.couple.id).eq("kind", "dates").not("due_date", "is", null).order("due_date", { ascending: true }).limit(3),
-      sb.from("gratitude").select("user_id,text").eq("couple_id", S.couple.id).eq("day", todayKey())
+      sb.from("gratitude").select("user_id,text").eq("couple_id", S.couple.id).eq("day", todayKey()),
+      sb.from("photos").select("id,storage_path,created_at").eq("couple_id", S.couple.id).order("created_at", { ascending: true }).limit(1)
     ]);
-    var m = res[0], dq = res[1], dates = res[2], gr = res[3];
+    var m = res[0], dq = res[1], dates = res[2], gr = res[3], ph = res[4];
     var answered = (dq.data || []).some(function (x) { return x.user_id === S.user.id; });
     var grMine = (gr.data || []).find(function (x) { return x.user_id === S.user.id; });
     var moodMine = m.mine ? m.mine.mood : "";
@@ -380,19 +398,32 @@
         }).join("") + "</div>"
       : '<div class="card empty">مفيش مواعيد قريبة</div>';
 
+    var memHtml = "";
+    var oldPh = (ph && ph.data || [])[0];
+    if (oldPh && (Date.now() - new Date(oldPh.created_at).getTime()) > 14 * 86400000) {
+      try {
+        var su = await sb.storage.from("photos").createSignedUrls([oldPh.storage_path], 3600);
+        var suRow = (su.data || [])[0];
+        if (suRow && suRow.signedUrl) {
+          memHtml = '<button class="card mem" id="go-mem"><img src="' + suRow.signedUrl + '" alt="">' +
+            '<div><div class="muted small">فاكرين اليوم ده؟</div><div class="mem-date">' + esc(fmtDate(oldPh.created_at)) + "</div></div></button>";
+        }
+      } catch (e) {}
+    }
+
     $("#page").innerHTML =
       '<div class="duo">' +
         '<div class="card duo-card hero">' +
           '<div class="duo-label">أنا دلوقتي</div>' +
           '<div class="duo-status" id="my-status">' + esc(sLabel(S.profile.status_text)) + "</div>" +
-          (S.profile.status_at ? '<div class="duo-time">' + esc(fmtTime(S.profile.status_at)) + "</div>" : "") +
+          (S.profile.status_at ? '<div class="duo-time">' + esc(relTime(S.profile.status_at)) + "</div>" : "") +
         "</div>" +
         '<div class="card duo-card">' +
           '<div class="duo-label">' + esc((S.partner && S.partner.display_name) || "شريكك") + " دلوقتي</div>" +
           '<div class="duo-status">' + statusLine() + "</div>" +
         "</div>" +
       "</div>" +
-      (togetherDays() ? '<div class="together">مع بعض من ' + togetherDays() + " يوم</div>" : "") +
+      (togetherText() ? '<div class="together">' + togetherText() + "</div>" : "") +
       '<div class="card">' +
         '<div class="chips" id="chips"></div>' +
         '<div class="inline-add"><input id="status-custom" type="text" maxlength="60" placeholder="أو اكتب حاجة تانية…">' +
@@ -410,8 +441,10 @@
           (grMine ? '<div style="margin-top:6px">' + esc(grMine.text) + "</div>" : '<button class="btn btn-soft btn-block" id="go-gr" style="margin-top:8px">اكتب حاجة بشكر عليها</button>') + "</div>" +
       "</div>" +
       cd +
+      memHtml +
       '<div class="sec-title">أقرب مواعيد</div>' + datesHtml;
 
+    if ($("#go-mem")) $("#go-mem").addEventListener("click", function () { go("album"); });
     var chips = $("#chips");
     function paintStatus(expanded) {
       chipRow(chips, PRESETS, function (p) { return S.profile.status_text === p; }, "s", sIco, expanded);
