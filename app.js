@@ -360,7 +360,8 @@
       countdown: "يومنا المهم", quiz: "كويز عن بعض",
       quran: "المصحف", surah: "المصحف", adhkar: "أذكاري", prayers: "صلواتنا", wird: "وردنا",
       nudge: "افتكرتك", remind: "ذكرني", counter: "عدّاد استغفارنا", ayah: "آية اليوم",
-      dua: "دعوتنا", notifs: "الإشعارات", piggy: "حصالة"
+      dua: "دعوتنا", notifs: "الإشعارات", piggy: "حصالة",
+      verse: "وصّل الآية", memory: "ذاكرة الأذكار", wirdrace: "سباق الورد"
     };
     $("#appbar-title").textContent = kind ? KINDS[kind].t : (titles[name] || "بينا");
     $("#back-btn").hidden = (name === "home" || name === "hub" || name === "me");
@@ -393,6 +394,257 @@
       function (e) { clearTimeout(S.wd); slowFallback(); netOff(); throw e; });
     clearTimeout(S.wd); animatePage(); netOff(); return p;
   }
+  /* ===== games ===== */
+  function gSeed(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { var s = seed >>> 0; return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+  function shuffle(a, r) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function localDay(off) { var d = new Date(); d.setDate(d.getDate() - (off || 0)); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+
+  var G_SURAHS = [36, 55, 67, 54, 56, 57, 59, 62, 63, 64, 65, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114];
+  function qCache() { if (!S.qc) S.qc = {}; return S.qc; }
+  async function loadSurah(n) {
+    var c = qCache();
+    if (c[n]) return c[n];
+    var r = await fetch("quran/s/" + ("00" + n).slice(-3) + ".json", { cache: "force-cache" });
+    c[n] = await r.json();
+    return c[n];
+  }
+  function splitAyah(t) {
+    var w = String(t || "").split(" ").filter(Boolean);
+    if (w.length < 8) return null;
+    var k = Math.max(4, Math.round(w.length * 0.45));
+    return [w.slice(0, k).join(" "), w.slice(k).join(" ")];
+  }
+  async function verseQuestions() {
+    var seed = gSeed("vq" + (S.couple ? S.couple.id : "") + dayIndex());
+    var r = rng(seed);
+    var surahs = shuffle(G_SURAHS.slice(), r).slice(0, 3);
+    var pool = [];
+    for (var i = 0; i < surahs.length; i++) {
+      var d = await loadSurah(surahs[i]);
+      (d.ayahs || []).forEach(function (a) {
+        var sp = splitAyah(a.t);
+        if (sp && sp[0].length > 20 && sp[1].length > 14 && sp[1].length < 90) {
+          pool.push({ s: d.n, name: d.name, a: a.n, head: sp[0], tail: sp[1] });
+        }
+      });
+    }
+    shuffle(pool, r);
+    var picked = pool.slice(0, 5);
+    return picked.map(function (q) {
+      var others = pool.filter(function (x) { return x.tail !== q.tail && x.head !== q.head; });
+      shuffle(others, r);
+      var opts = shuffle([q.tail, others[0].tail, others[1].tail], r);
+      return { head: q.head, tail: q.tail, opts: opts, ref: q.name + " · آية " + arNum(q.a) };
+    });
+  }
+
+  var VG = { day: null, qs: null, i: 0, score: 0, pick: null, done: false };
+  async function saveScore(game, score, total, extra) {
+    var row = { couple_id: S.couple.id, game: game, round: dayIndex(), user_id: S.user.id, score: score, total: total };
+    if (extra && extra.moves != null) row.moves = extra.moves;
+    if (extra && extra.ms != null) row.ms = extra.ms;
+    var r = await sb.from("game_scores").upsert(row, { onConflict: "couple_id,game,round,user_id" });
+    if (r.error) toast("النتيجة مش اتحفظت: " + r.error.message);
+    return !r.error;
+  }
+  async function gameRows(game) {
+    var r = await sb.from("game_scores").select("user_id,score,total,moves,ms").eq("couple_id", S.couple.id).eq("game", game).eq("round", dayIndex());
+    return r.data || [];
+  }
+  function partnerName2() { return (S.partner && S.partner.display_name) || "شريكك"; }
+
+  async function renderVerseGame() {
+    var pg = $("#page");
+    if (VG.day !== dayIndex()) { VG = { day: dayIndex(), qs: null, i: 0, score: 0, pick: null, done: false }; }
+    if (!VG.qs) {
+      pg.innerHTML = '<div class="card"><div class="muted small">لحظة… بنجهز ٥ أسئلة من المصحف</div></div>';
+      VG.qs = await verseQuestions();
+    }
+    var rows = await gameRows("verse");
+    var mine = rows.find(function (x) { return x.user_id === S.user.id; });
+    var theirs = rows.find(function (x) { return x.user_id !== S.user.id; });
+    var who = partnerName2();
+    var them = '<div class="card tight"><div class="row between"><span class="small">' + esc(who) + '</span><span class="pg-count">' +
+      (theirs ? theirs.score + " من " + theirs.total : "لسه ما لعبش") + "</span></div></div>";
+    if (VG.done) {
+      var pct = Math.round((VG.score / VG.qs.length) * 100);
+      pg.innerHTML = '<div class="card center"><div class="gbig">' + VG.score + " من " + VG.qs.length + "</div>" +
+        '<div class="muted small">' + (pct === 100 ? "كله صح، ما شاء الله" : (pct >= 60 ? "نتيجة حلوة" : "محاولة كويسة، جرّب تاني")) + "</div></div>" +
+        them + '<button class="btn btn-primary btn-block" id="vg-again">العب تاني</button>' +
+        '<div class="card"><div class="muted small">الجولة بتتغير كل يوم، والنص كله من المصحف زي ما هو.</div></div>';
+      $("#vg-again").addEventListener("click", function () { VG = { day: dayIndex(), qs: null, i: 0, score: 0, pick: null, done: false }; refresh(); });
+      return;
+    }
+    var q = VG.qs[VG.i];
+    var opts = q.opts.map(function (o) {
+      var cls = "vopt";
+      if (VG.pick) {
+        if (o === q.tail) cls += " good";
+        else if (o === VG.pick) cls += " bad";
+      }
+      return '<button class="' + cls + '" data-o="' + esc(o) + '">' + esc(o) + "</button>";
+    }).join("");
+    pg.innerHTML =
+      '<div class="card"><div class="row between"><span class="cd-label">وصّل الآية</span><span class="pg-count">' +
+      arNum(VG.i + 1) + " من " + arNum(VG.qs.length) + "</span></div>" +
+      '<div class="vhead">' + esc(q.head) + " …</div>" +
+      '<div class="vopts">' + opts + "</div>" +
+      (VG.pick ? '<div class="vref">' + esc(q.ref) + "</div>" +
+        '<button class="btn btn-primary btn-block" id="vg-next">' + (VG.i + 1 < VG.qs.length ? "اللي بعده" : "شوف النتيجة") + "</button>" : "") +
+      "</div>" + them;
+    if (VG.pick) {
+      $("#vg-next").addEventListener("click", async function () {
+        if (VG.i + 1 < VG.qs.length) { VG.i++; VG.pick = null; refresh(); }
+        else { VG.done = true; await saveScore("verse", VG.score, VG.qs.length); refresh(); }
+      });
+    } else {
+      $$("#page .vopt").forEach(function (b) {
+        b.addEventListener("click", function () {
+          VG.pick = b.getAttribute("data-o");
+          if (VG.pick === q.tail) VG.score++;
+          refresh();
+        });
+      });
+    }
+  }
+
+  var MG = { day: null, pairs: null, cards: null, open: [], moves: 0, t0: 0, done: false, lock: false };
+  async function adhkarPairs() {
+    var d = await fetch("adhkar.json", { cache: "force-cache" }).then(function (r) { return r.json(); });
+    var items = [];
+    (d.categories || []).forEach(function (c) {
+      (c.items || []).forEach(function (it) {
+        if (it.t && it.t.length > 60 && it.t.length < 260) items.push({ t: it.t, cat: c.title });
+      });
+    });
+    var r = rng(gSeed("mg" + (S.couple ? S.couple.id : "") + dayIndex()));
+    shuffle(items, r);
+    return items.slice(0, 4).map(function (it, idx) {
+      var w = it.t.split(" ");
+      var k = Math.max(4, Math.round(w.length / 2));
+      return { id: idx, a: w.slice(0, k).join(" "), b: w.slice(k).join(" "), cat: it.cat };
+    });
+  }
+  async function renderMemoryGame() {
+    var pg = $("#page");
+    if (MG.day !== dayIndex()) { MG = { day: dayIndex(), pairs: null, cards: null, open: [], moves: 0, t0: 0, done: false, lock: false }; }
+    if (!MG.pairs) {
+      pg.innerHTML = '<div class="card"><div class="muted small">بنحضّر الكروت…</div></div>';
+      MG.pairs = await adhkarPairs();
+      var deck = [];
+      MG.pairs.forEach(function (p) {
+        deck.push({ p: p.id, side: "a", txt: p.a });
+        deck.push({ p: p.id, side: "b", txt: p.b });
+      });
+      MG.cards = shuffle(deck, rng(gSeed("mgd" + (S.couple ? S.couple.id : "") + dayIndex())));
+      MG.t0 = Date.now();
+    }
+    var rows = await gameRows("memory");
+    var mine = rows.find(function (x) { return x.user_id === S.user.id; });
+    var theirs = rows.find(function (x) { return x.user_id !== S.user.id; });
+    if (MG.done) {
+      var secs = Math.round((Date.now() - MG.t0) / 1000);
+      pg.innerHTML = '<div class="card center"><div class="gbig">' + arNum(MG.moves) + " حركة</div>" +
+        '<div class="muted small">' + arNum(secs) + " ثانية · ٤ أزواج خلصوا</div></div>" +
+        '<div class="card tight"><div class="row between"><span class="small">' + esc(partnerName2()) + '</span><span class="pg-count">' +
+        (theirs ? (theirs.moves ? arNum(theirs.moves) + " حركة" : "خلص") : "لسه ما لعبش") + "</span></div></div>" +
+        '<button class="btn btn-primary btn-block" id="mg-again">العب تاني</button>';
+      $("#mg-again").addEventListener("click", function () { MG = { day: dayIndex(), pairs: null, cards: null, open: [], moves: 0, t0: 0, done: false, lock: false }; refresh(); });
+      return;
+    }
+    var matched = {};
+    MG.open.forEach(function (i) { matched[i] = true; });
+    var grid = MG.cards.map(function (c, i) {
+      var open = MG.open.indexOf(i) >= 0;
+      var done = MG.solved && MG.solved.indexOf(i) >= 0;
+      return '<button class="mcard' + (open || done ? " up" : "") + (done ? " done" : "") + '" data-i="' + i + '">' +
+        '<span class="mback">؟</span><span class="mtext">' + esc(c.txt) + "</span></button>";
+    }).join("");
+    pg.innerHTML = '<div class="card tight"><div class="row between"><span class="cd-label">ذاكرة الأذكار</span>' +
+      '<span class="pg-count">' + arNum(MG.moves) + " حركة</span></div></div>" +
+      '<div class="mgrid">' + grid + "</div>" +
+      '<div class="card"><div class="muted small">اضغط كرتين: نص الذكر وأوله من نفس الذكر. النص من حصن المسلم زي ما هو.</div></div>';
+    $$("#page .mcard").forEach(function (b) {
+      b.addEventListener("click", function () { flipCard(Number(b.getAttribute("data-i"))); });
+    });
+  }
+  function flipCard(i) {
+    if (MG.lock || MG.open.indexOf(i) >= 0 || (MG.solved && MG.solved.indexOf(i) >= 0)) return;
+    MG.open.push(i);
+    if (MG.open.length < 2) { paintMemory(); return; }
+    MG.moves++;
+    var a = MG.open[0], b = MG.open[1];
+    if (MG.cards[a].p === MG.cards[b].p) {
+      MG.solved = (MG.solved || []).concat([a, b]);
+      MG.open = [];
+      if (MG.solved.length === MG.cards.length) {
+        MG.done = true;
+        var secs = Date.now() - MG.t0;
+        saveScore("memory", 4, 4, { moves: MG.moves, ms: secs }).then(function () { refresh(); });
+        return;
+      }
+      paintMemory();
+      return;
+    }
+    MG.lock = true;
+    paintMemory();
+    setTimeout(function () { MG.open = []; MG.lock = false; paintMemory(); }, 750);
+  }
+  function paintMemory() {
+    $$("#page .mcard").forEach(function (b, idx) {
+      var i = Number(b.getAttribute("data-i"));
+      var open = MG.open.indexOf(i) >= 0 || (MG.solved && MG.solved.indexOf(i) >= 0);
+      b.classList.toggle("up", open);
+      b.classList.toggle("done", !!(MG.solved && MG.solved.indexOf(i) >= 0));
+    });
+    var c = $("#page .pg-count");
+    if (c) c.textContent = arNum(MG.moves) + " حركة";
+  }
+
+  async function renderWirdRace() {
+    var pg = $("#page");
+    var days = [];
+    for (var i = 0; i < 7; i++) days.push(localDay(i));
+    var from = days[6];
+    var res = await Promise.all([
+      sb.from("wird").select("user_id,day,ayahs,updated_at").eq("couple_id", S.couple.id).gte("day", from),
+      sb.from("wird_shared").select("target").eq("couple_id", S.couple.id).maybeSingle()
+    ]);
+    var rows = res[0].data || [];
+    var target = (res[1].data && res[1].data.target) || 5;
+    function stat(uid) {
+      var mine = rows.filter(function (r) { return r.user_id === uid; });
+      var doneDays = mine.filter(function (r) { return (r.ayahs || 0) >= target; });
+      var today = mine.filter(function (r) { return r.day === days[0]; })[0];
+      var firstAt = doneDays.filter(function (r) { return r.day === days[0]; })[0];
+      return { days: doneDays.length, today: today ? Math.min(today.ayahs || 0, target) : 0, first: firstAt ? firstAt.updated_at : null };
+    }
+    var me = stat(S.user.id);
+    var them = stat(S.partner ? S.partner.id : "x");
+    var firstLine;
+    if (me.first && them.first) firstLine = new Date(me.first) <= new Date(them.first) ? "انت خلّصت الأول النهاردة" : esc(partnerName2()) + " خلّص الأول النهاردة";
+    else if (me.first) firstLine = "انت خلّصت الأول النهاردة";
+    else if (them.first) firstLine = esc(partnerName2()) + " خلّص الأول النهاردة";
+    else firstLine = "لسه محدش خلّص ورده النهاردة";
+    function card(title, s, isMe) {
+      var dots = days.map(function (d) {
+        var row = rows.filter(function (r) { return r.user_id === (isMe ? S.user.id : (S.partner ? S.partner.id : "x")) && r.day === d; })[0];
+        var on = row && (row.ayahs || 0) >= target;
+        return '<i class="wdot' + (on ? " on" : "") + '"></i>';
+      }).reverse().join("");
+      return '<div class="card tight"><div class="row between"><span class="small">' + title + "</span>" +
+        '<span class="pg-count">' + arNum(s.days) + " من 7 أيام</span></div>" +
+        '<div class="wdots">' + dots + "</div>" +
+        '<div class="muted small" style="margin-top:6px">النهاردة: ' + arNum(s.today) + " من " + arNum(target) + " آيات</div></div>";
+    }
+    pg.innerHTML = '<div class="card tight center"><div class="cd-label">سباق الورد</div>' +
+      '<div class="gmed">' + firstLine + "</div></div>" +
+      card("أنا", me, true) + card(esc(partnerName2()), them, false) +
+      '<div class="card"><div class="muted small">العدّاد بيحسب اليوم اللي خلّصت فيه وردك كامل. أرقام بس، مفيش كلام ولا تعليق.</div></div>';
+  }
+
   function refreshPages() {
     var n = S.route.name, k = S.route.kind;
     if (n === "home") return renderHome();
@@ -418,6 +670,9 @@
     if (n === "dua") return renderDua();
     if (n === "notifs") return renderNotifs();
     if (n === "piggy") return renderPiggy();
+    if (n === "verse") return renderVerseGame();
+    if (n === "memory") return renderMemoryGame();
+    if (n === "wirdrace") return renderWirdRace();
     if (k) return renderItems(k);
   }
 
@@ -725,6 +980,11 @@
         row("🔔", "ذكرني", "فكّره يصلي أو يقرا", "remind"),
         row("🕊️", "دعوتنا", "دعوة كل واحد للتاني", "dua"),
         row("📿", "عدّاد استغفارنا", "عدّاد واحد للاتنين", "counter")
+      ] },
+      { t: "ألعابنا", rows: [
+        row("🔗", "وصّل الآية", "٥ أسئلة من المصحف", "verse"),
+        row("🃏", "ذاكرة الأذكار", "طابق نص الذكر", "memory"),
+        row("🏁", "سباق الورد", "مين خلّص ورده الأول", "wirdrace")
       ] },
       { t: "حاجاتنا", rows: [
         row("📝", "ملاحظات", (notes.count || 0) ? notes.count + " ملاحظة" : "لسه فاضية", "notes"),
