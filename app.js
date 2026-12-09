@@ -321,11 +321,20 @@
     if (k) return renderItems(k);
   }
 
+  function chipRow(el, list, isOn, attr, ico, expanded) {
+    var shown = expanded ? list : list.slice(0, 6);
+    var html = shown.map(function (p) {
+      var label = ico ? (ico(p) + " " + p) : p;
+      return '<button class="chip' + (isOn(p) ? " on" : "") + '" data-' + attr + '="' + esc(p) + '">' + esc(label) + "</button>";
+    }).join("");
+    if (list.length > 6) html += '<button class="chip more" id="chip-more-' + attr + '">' + (expanded ? "أقل" : "تاني +") + "</button>";
+    el.innerHTML = html;
+  }
   function togetherDays() {
     try {
       if (!S.couple || !S.couple.created_at) return 0;
       var d = Math.floor((Date.now() - new Date(S.couple.created_at).getTime()) / 86400000) + 1;
-      return d > 1 ? d : 0;
+      return d > 0 ? d : 0;
     } catch (e) { return 0; }
   }
   function statusLine() {
@@ -404,23 +413,27 @@
       '<div class="sec-title">أقرب مواعيد</div>' + datesHtml;
 
     var chips = $("#chips");
-    chips.innerHTML = PRESETS.map(function (p) {
-      return '<button class="chip' + (S.profile.status_text === p ? " on" : "") + '" data-s="' + esc(p) + '">' + sIco(p) + " " + esc(p) + "</button>";
-    }).join("");
-    Array.prototype.forEach.call(chips.children, function (b) {
-      b.addEventListener("click", function () { setStatus(b.getAttribute("data-s")); });
-    });
+    function paintStatus(expanded) {
+      chipRow(chips, PRESETS, function (p) { return S.profile.status_text === p; }, "s", sIco, expanded);
+      Array.prototype.forEach.call(chips.children, function (b) {
+        if (b.id === "chip-more-s") { b.addEventListener("click", function () { paintStatus(!expanded); }); return; }
+        b.addEventListener("click", function () { setStatus(b.getAttribute("data-s")); });
+      });
+    }
+    paintStatus(false);
     $("#status-set").addEventListener("click", function () { setStatus($("#status-custom").value); });
     $("#status-custom").addEventListener("keydown", function (e) { if (e.key === "Enter") setStatus(e.target.value); });
 
     var mc = $("#mood-chips");
-    mc.innerHTML = MOODS.map(function (o) {
-      var v = o.k + " " + o.t;
-      return '<button class="chip' + (moodMine === v ? " on" : "") + '" data-m="' + esc(v) + '">' + o.k + " " + esc(o.t) + "</button>";
-    }).join("");
-    Array.prototype.forEach.call(mc.children, function (b) {
-      b.addEventListener("click", function () { setMood(b.getAttribute("data-m")); });
-    });
+    var moodLabels = MOODS.map(function (o) { return o.k + " " + o.t; });
+    function paintMood(expanded) {
+      chipRow(mc, moodLabels, function (v) { return moodMine === v; }, "m", null, expanded);
+      Array.prototype.forEach.call(mc.children, function (b) {
+        if (b.id === "chip-more-m") { b.addEventListener("click", function () { paintMood(!expanded); }); return; }
+        b.addEventListener("click", function () { setMood(b.getAttribute("data-m")); });
+      });
+    }
+    paintMood(false);
 
     var gq = $("#go-q"); if (gq) gq.addEventListener("click", function () { go("question"); });
     var ggr = $("#go-gr"); if (ggr) ggr.addEventListener("click", function () { go("gratitude"); });
