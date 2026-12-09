@@ -79,6 +79,14 @@
     var p = String(s).split("-").map(Number);
     try { return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return s; }
   }
+  function fmtIso(iso) {
+    try {
+      var d = new Date(iso);
+      var o = { day: "numeric", month: "long" };
+      if (d.getFullYear() !== new Date().getFullYear()) o.year = "numeric";
+      return d.toLocaleDateString("ar-EG", o);
+    } catch (e) { return ""; }
+  }
   function daysTo(s) {
     if (!s) return null;
     var p = String(s).split("-").map(Number);
@@ -406,7 +414,7 @@
         var suRow = (su.data || [])[0];
         if (suRow && suRow.signedUrl) {
           memHtml = '<button class="card mem" id="go-mem"><img src="' + suRow.signedUrl + '" alt="">' +
-            '<div><div class="muted small">فاكرين اليوم ده؟</div><div class="mem-date">' + esc(fmtDate(oldPh.created_at)) + "</div></div></button>";
+            '<div><div class="muted small">فاكرين اليوم ده؟</div><div class="mem-date">' + esc(fmtIso(oldPh.created_at)) + "</div></div></button>";
         }
       } catch (e) {}
     }
