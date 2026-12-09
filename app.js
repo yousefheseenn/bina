@@ -80,7 +80,7 @@
   }
   function errMsg(e) {
     var m = (e && (e.message || e.error_description || e.details)) || "";
-    if (/invalid login credentials/i.test(m)) return "الإيميل أو الباسورد غلط";
+    if (/invalid login credentials/i.test(m)) return "الرقم أو الباسورد غلط";
     if (/user already registered/i.test(m)) return "الإيميل ده معمول بيه حساب قبل كده، جرّب تدخل.";
     if (/already_paired/i.test(m)) return "انت مربوط بالفعل.";
     if (/invalid_code/i.test(m)) return "الكود غلط، اتأكد منه.";
@@ -102,19 +102,25 @@
       $$("#auth-seg .seg-btn").forEach(function (x) { x.classList.toggle("active", x === b); });
       $("#field-name").style.display = authMode === "up" ? "block" : "none";
       $("#auth-submit").textContent = authMode === "up" ? "اعمل حساب" : "دخول";
-      $("#auth-hint").textContent = authMode === "up" ? "بالايميل والباسورد بس." : 'مفيش حساب؟ اضغط "حساب جديد".';
+      $("#auth-hint").textContent = authMode === "up" ? "بالرقم والباسورد بس، من غير إيميل." : 'مفيش حساب؟ اضغط "حساب جديد".';
     });
   });
   function showErr(msg) { var b = $("#auth-error"); b.textContent = msg; b.hidden = false; }
   async function doAuth() {
-    var email = $("#auth-email").value.trim(), pass = $("#auth-pass").value, name = $("#auth-name").value.trim();
+    var phoneRaw = ($("#auth-phone") || {}).value || "", pass = $("#auth-pass").value, name = $("#auth-name").value.trim();
+    var digits = phoneRaw.replace(/[^0-9]/g, "");
+    if (digits.indexOf("00") === 0) digits = digits.slice(2);
+    if (digits.charAt(0) === "0") digits = "20" + digits.slice(1);
+    if (digits.length < 10) return showErr("اكتب رقم تليفون صح، مثال: 01012345678");
+    var email = digits + "@phone.bina.app";
+    var shownName = name || ("مستخدم " + digits.slice(-4));
     $("#auth-error").hidden = true;
-    if (!email || !pass) return showErr("اكتب الإيميل والباسورد");
+    if (!pass) return showErr("اكتب الرقم والباسورد");
     if (pass.length < 6) return showErr("الباسورد ٦ حروف على الأقل");
     var btn = $("#auth-submit"); btn.disabled = true; btn.textContent = "…";
     try {
       var res = authMode === "up"
-        ? await sb.auth.signUp({ email: email, password: pass, options: { data: { display_name: name || email.split("@")[0] } } })
+        ? await sb.auth.signUp({ email: email, password: pass, options: { data: { display_name: shownName, phone: digits } } })
         : await sb.auth.signInWithPassword({ email: email, password: pass });
       if (res.error) throw res.error;
       if (!res.data.session) throw new Error("signup_no_session");
