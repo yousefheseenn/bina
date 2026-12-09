@@ -456,3 +456,7 @@ body{background:
 .hact.ghost{background:rgba(255,255,255,.85);color:var(--accent)}
 .hact.on{background:var(--accent);color:#fff}
 body.calm *{animation:none!important;transition:none!important}
+
+/* ===== contrast: darker muted ===== */
+:root{--muted:#6b5b62}
+.muted,.small.muted,.tiny,.hs,.hsec,.duo-time,.hint,#sheet-settings .hs,#sheet-settings .hsec{color:#6b5b62}
