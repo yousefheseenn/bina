@@ -1,4 +1,4 @@
-const CACHE = "bina-v72";
+const CACHE = "bina-v73";
 const ASSETS = ["./", "./index.html", "./styles.css?v=10", "./app.js?v=10", "./config.js", "./manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(
