@@ -3,78 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e11d48">
-<meta name="description" content="بينا — مساحة مشتركة لشخصين: شات، قايمة، ملاحظات، ألبوم، سؤال يومي، وعدّاد ليومكم.">
+<meta name="theme-color" content="#fbf9f8">
+<meta name="description" content="بينا — مساحة مشتركة لشخصين: حالة، مزاج، قوايم، ملاحظات، صور، ذكريات، أهداف وأكتر.">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="بينا">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css">
 <title>بينا</title>
 </head>
 <body>
 
-<!-- ============ AUTH ============ -->
 <section id="screen-auth" class="screen active">
   <div class="auth-wrap">
     <div class="brand">
-      <img src="icon-192.png" alt="" class="brand-logo">
+      <img src="./icon-192.png" alt="" class="brand-logo">
       <h1>بينا</h1>
       <p>مساحة واحدة ليكم انتو الاتنين</p>
     </div>
-
-    <div class="card auth-card">
+    <div class="panel">
       <div class="seg" id="auth-seg">
         <button class="seg-btn active" data-mode="in">دخول</button>
         <button class="seg-btn" data-mode="up">حساب جديد</button>
       </div>
-
-      <label class="field">
-        <span>الإيميل</span>
-        <input id="auth-email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
-      </label>
-
-      <label class="field" id="field-name" style="display:none">
-        <span>اسمك</span>
-        <input id="auth-name" type="text" autocomplete="nickname" placeholder="اسمك أو لقبك">
-      </label>
-
-      <label class="field">
-        <span>الباسورد</span>
-        <input id="auth-pass" type="password" autocomplete="current-password" placeholder="٦ حروف على الأقل">
-      </label>
-
+      <label class="field"><span>الإيميل</span>
+        <input id="auth-email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"></label>
+      <label class="field" id="field-name" style="display:none"><span>اسمك</span>
+        <input id="auth-name" type="text" autocomplete="nickname" placeholder="اسمك أو لقبك"></label>
+      <label class="field"><span>الباسورد</span>
+        <input id="auth-pass" type="password" autocomplete="current-password" placeholder="٦ حروف على الأقل"></label>
       <p id="auth-error" class="error" hidden></p>
-
       <button id="auth-submit" class="btn btn-primary btn-block">دخول</button>
       <p class="hint" id="auth-hint">مفيش حساب؟ اضغط "حساب جديد" واعمل واحد في ثانية.</p>
     </div>
-
-    <p class="tiny">التطبيق ده مش بيستخدم اللوكيشن نهائي — مفيش GPS ولا خرائط ولا إحداثيات.</p>
+    <p class="tiny">مفيش لوكيشن في التطبيق ده خالص.</p>
   </div>
 </section>
 
-<!-- ============ PAIRING ============ -->
 <section id="screen-pair" class="screen">
   <div class="auth-wrap">
     <div class="brand">
-      <img src="icon-192.png" alt="" class="brand-logo">
+      <img src="./icon-192.png" alt="" class="brand-logo">
       <h1>اربطوا حسابكم</h1>
       <p>واحد يعمل كود، والتاني يكتبه</p>
     </div>
-
     <div id="pair-choice">
-      <div class="card">
+      <div class="panel">
         <h2>اعمل كود دعوة</h2>
-        <p class="muted">هيطلعلك كود من ٦ حروف، ابعته لشريكك عشان يكتبه عنده.</p>
+        <p class="muted">كود من ٦ حروف، ابعته لشريكك عشان يكتبه عنده.</p>
         <button id="btn-create-code" class="btn btn-primary btn-block">اعمل كود</button>
       </div>
-
-      <div class="card">
+      <div class="panel">
         <h2>عندك كود؟</h2>
         <p class="muted">اكتب الكود اللي وصلك من شريكك.</p>
         <div class="row">
@@ -83,207 +67,69 @@
         </div>
       </div>
     </div>
-
     <div id="pair-wait" hidden>
-      <div class="card center">
+      <div class="panel center">
         <p class="muted">الكود بتاعك</p>
         <div id="pair-code" class="big-code">------</div>
-        <button id="btn-copy-code" class="btn btn-ghost btn-block">انسخ الكود</button>
+        <button id="btn-copy-code" class="btn btn-soft btn-block">انسخ الكود</button>
         <p class="muted small">مستنيين شريكك يكتبه… الصفحة هتفتح لوحدها أول ما يربط.</p>
-        <button id="btn-share-code" class="btn btn-ghost btn-block">ابعته على واتساب</button>
+        <button id="btn-share-code" class="btn btn-soft btn-block">ابعته على واتساب</button>
       </div>
     </div>
-
     <p id="pair-error" class="error" hidden></p>
     <button id="btn-signout-pair" class="btn btn-link">خروج</button>
   </div>
 </section>
 
-<!-- ============ APP ============ -->
 <section id="app" class="screen">
-  <header class="topbar">
-    <div class="who">
-      <div class="avatar" id="avatar">؟</div>
-      <div>
-        <div class="who-name" id="partner-name">شريكك</div>
-        <div class="who-sub" id="partner-sub">مربوطين</div>
-      </div>
-    </div>
+  <header id="appbar">
+    <button id="back-btn" class="icon-btn" hidden aria-label="رجوع">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <div class="appbar-title" id="appbar-title">بينا</div>
     <button id="btn-settings" class="icon-btn" aria-label="الإعدادات">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
   </header>
 
-  <main id="main">
-    <!-- HOME -->
-    <section class="view active" id="view-home">
-      <div class="card status-card">
-        <div class="st-head">
-          <span class="st-label">حالتي دلوقتي</span>
-          <span class="st-time" id="my-status-time"></span>
-        </div>
-        <div class="st-value" id="my-status">لسه محددتش</div>
-        <div class="chips" id="status-chips"></div>
-        <div class="row" style="margin-top:8px">
-          <input id="status-custom" type="text" maxlength="60" placeholder="أو اكتب حاجة تانية…">
-          <button class="btn btn-primary btn-sm" id="status-set" type="button">حدد</button>
-        </div>
-      </div>
+  <main id="page"></main>
 
-      <div class="card status-card partner-status" id="partner-status-card">
-        <div class="st-head">
-          <span class="st-label" id="partner-status-label">شريكك دلوقتي</span>
-          <span class="st-time" id="partner-status-time"></span>
-        </div>
-        <div class="st-value" id="partner-status">—</div>
-      </div>
-
-      <div class="card countdown" id="countdown-card">
-        <div class="cd-label" id="cd-label">يومنا</div>
-        <div class="cd-days"><span id="cd-num">—</span><span class="cd-unit" id="cd-unit">يوم</span></div>
-        <div class="cd-date" id="cd-date">لسه محددناش التاريخ</div>
-        <button class="btn btn-ghost btn-sm" id="btn-set-date">حدد التاريخ</button>
-      </div>
-
-      <div class="card">
-        <div class="q-head">
-          <span class="pill">سؤال اليوم</span>
-        </div>
-        <p class="q-text" id="q-text">…</p>
-        <div id="q-answer-box">
-          <textarea id="q-input" rows="2" placeholder="اكتب إجابتك…"></textarea>
-          <button id="btn-q-save" class="btn btn-primary btn-block">ابعتها</button>
-        </div>
-        <div id="q-results" hidden>
-          <div class="ans"><div class="ans-who">انت</div><div class="ans-body" id="q-mine"></div></div>
-          <div class="ans"><div class="ans-who" id="q-their-who">شريكك</div><div class="ans-body" id="q-theirs"></div></div>
-        </div>
-        <p class="muted small" id="q-wait" hidden>مستنيين شريكك يجاوب…</p>
-      </div>
-
-      <div class="grid2">
-        <button class="quick" data-go="chat"><span>💬</span>الشات</button>
-        <button class="quick" data-go="list"><span>✅</span>القايمة</button>
-        <button class="quick" data-go="notes"><span>📝</span>الملاحظات</button>
-        <button class="quick" data-go="album"><span>📷</span>الألبوم</button>
-      </div>
-    </section>
-
-    <!-- CHAT -->
-    <section class="view" id="view-chat">
-      <div id="chat-list" class="chat-list"></div>
-      <form id="chat-form" class="composer">
-        <input id="chat-input" type="text" placeholder="اكتب رسالة…" autocomplete="off">
-        <button class="send-btn" type="submit" aria-label="ابعت">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3.4 20.4l17.4-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.4-1.2 1.1l1.6 5.3c.1.4.5.7.9.8l8.3 1.2-8.3 1.2c-.4.1-.8.4-.9.8l-1.6 5.3c-.2.7.5 1.4 1.2 1.1z"/></svg>
-        </button>
-      </form>
-    </section>
-
-    <!-- LIST -->
-    <section class="view" id="view-list">
-      <form id="list-form" class="composer">
-        <input id="list-input" type="text" placeholder="ضيف حاجة للقايمة…" autocomplete="off">
-        <button class="send-btn" type="submit" aria-label="ضيف">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-      </form>
-      <div id="list-items" class="stack"></div>
-    </section>
-
-    <!-- NOTES -->
-    <section class="view" id="view-notes">
-      <button class="btn btn-primary btn-block" id="btn-new-note">ملاحظة جديدة</button>
-      <div id="notes-list" class="stack"></div>
-    </section>
-
-    <!-- ALBUM -->
-    <section class="view" id="view-album">
-      <label class="btn btn-primary btn-block upload-btn">
-        ضيف صورة
-        <input id="photo-input" type="file" accept="image/*" hidden>
-      </label>
-      <div id="album-grid" class="album"></div>
-    </section>
-  </main>
-
-  <nav class="tabbar">
-    <button class="tab active" data-view="home">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+  <nav id="tabbar">
+    <button class="tab active" data-nav="home">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.6L12 4l8.5 6.6"/><path d="M5.5 10.2V20h13v-9.8"/></svg>
       <span>الرئيسية</span>
     </button>
-    <button class="tab" data-view="chat">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>
-      <span>الشات</span>
+    <button class="tab" data-nav="hub">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+      <span>كل حاجة</span>
     </button>
-    <button class="tab" data-view="list">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-      <span>القايمة</span>
-    </button>
-    <button class="tab" data-view="notes">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l5 5v13H6z"/><path d="M15 3v5h5"/></svg>
-      <span>ملاحظات</span>
-    </button>
-    <button class="tab" data-view="album">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg>
-      <span>الألبوم</span>
+    <button class="tab" data-nav="me">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.5 3.1-5.5 7-5.5s7 2 7 5.5"/></svg>
+      <span>إحنا</span>
     </button>
   </nav>
 </section>
 
-<!-- ============ SHEETS ============ -->
-<div id="sheet-note" class="sheet" hidden>
-  <div class="sheet-body">
-    <div class="sheet-head">
-      <button class="btn btn-link" id="note-cancel">إلغاء</button>
-      <strong>ملاحظة</strong>
-      <button class="btn btn-link" id="note-save">حفظ</button>
-    </div>
-    <input id="note-title" class="note-title" type="text" placeholder="عنوان">
-    <textarea id="note-body" class="note-body" placeholder="اكتب هنا…"></textarea>
-    <button class="btn btn-danger btn-block" id="note-delete">امسح الملاحظة</button>
-  </div>
-</div>
-
 <div id="sheet-settings" class="sheet" hidden>
   <div class="sheet-body">
-    <div class="sheet-head">
-      <span></span>
-      <strong>الإعدادات</strong>
-      <button class="btn btn-link" id="settings-close">تم</button>
-    </div>
-
-    <label class="field">
-      <span>اسمك</span>
-      <input id="set-name" type="text" placeholder="اسمك">
-    </label>
-    <button class="btn btn-ghost btn-block" id="set-name-save">حفظ الاسم</button>
-
+    <div class="sheet-head"><span></span><strong>الإعدادات</strong>
+      <button class="btn btn-link" id="settings-close">تم</button></div>
+    <label class="field"><span>اسمك</span><input id="set-name" type="text" placeholder="اسمك"></label>
+    <button class="btn btn-soft btn-block" id="set-name-save">حفظ الاسم</button>
     <hr>
-    <label class="field">
-      <span>اسم اليوم المهم</span>
-      <input id="set-date-label" type="text" placeholder="مثلاً: عيد جوازنا / أول يوم">
-    </label>
-    <label class="field">
-      <span>التاريخ</span>
-      <input id="set-date" type="date">
-    </label>
-    <button class="btn btn-ghost btn-block" id="set-date-save">حفظ التاريخ</button>
-
+    <label class="field"><span>اسم اليوم المهم</span><input id="set-date-label" type="text" placeholder="عيد جوازنا / أول يوم"></label>
+    <label class="field"><span>التاريخ</span><input id="set-date" type="date"></label>
+    <button class="btn btn-soft btn-block" id="set-date-save">حفظ اليوم المهم</button>
     <hr>
-    <div class="row between">
-      <span class="muted">كود الربط</span>
-      <span class="big-code small" id="set-code">------</span>
-    </div>
-    <button class="btn btn-ghost btn-block" id="set-copy-code">انسخ الكود</button>
+    <div class="row between"><span class="muted">كود الربط</span><span class="big-code small" id="set-code">------</span></div>
+    <button class="btn btn-soft btn-block" id="set-copy-code">انسخ الكود</button>
     <hr>
     <button class="btn btn-danger btn-block" id="btn-signout">خروج</button>
-    <p class="tiny">مفيش لوكيشن في التطبيق ده خالص: مفيش GPS، مفيش خرائط، مفيش إحداثيات.</p>
+    <p class="tiny">مفيش لوكيشن في التطبيق ده خالص: لا GPS ولا خرائط ولا إحداثيات.</p>
   </div>
 </div>
 
 <div id="toast" class="toast"></div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="./config.js"></script>
 <script src="./app.js"></script>
