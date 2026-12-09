@@ -510,13 +510,13 @@
     }
   }
 
-  var MG = { day: null, pairs: null, cards: null, open: [], moves: 0, t0: 0, done: false, lock: false };
+  var MG = { day: null, pairs: null, cards: null, open: [], moves: 0, t0: 0, done: false, lock: false, solved: {} };
   async function adhkarPairs() {
     var d = await fetch("adhkar.json", { cache: "force-cache" }).then(function (r) { return r.json(); });
     var items = [];
     (d.categories || []).forEach(function (c) {
       (c.items || []).forEach(function (it) {
-        if (it.t && it.t.length > 60 && it.t.length < 260) items.push({ t: it.t, cat: c.title });
+        if (it.t && it.t.length > 60 && it.t.length < 260) items.push({ t: it.t });
       });
     });
     var r = rng(gSeed("mg" + (S.couple ? S.couple.id : "") + dayIndex()));
@@ -524,85 +524,80 @@
     return items.slice(0, 4).map(function (it, idx) {
       var w = it.t.split(" ");
       var k = Math.max(4, Math.round(w.length / 2));
-      return { id: idx, a: w.slice(0, k).join(" "), b: w.slice(k).join(" "), cat: it.cat };
+      return { id: idx, a: w.slice(0, k).join(" "), b: w.slice(k).join(" ") };
     });
+  }
+  function mgPaint() {
+    var g = $("#page .mgrid");
+    if (!g) return;
+    g.innerHTML = MG.cards.map(function (c, i) {
+      var open = MG.open.indexOf(i) >= 0, done = !!MG.solved[i];
+      return '<button class="mcard' + (open || done ? " up" : "") + (done ? " done" : "") + '" data-i="' + i + '">' +
+        '<span class="mback">؟</span><span class="mtext">' + esc(c.txt) + "</span></button>";
+    }).join("");
+    var n = $("#page .mg-moves");
+    if (n) n.textContent = arNum(MG.moves) + " حركة";
+    $$("#page .mcard").forEach(function (b) {
+      b.addEventListener("click", function () { mgFlip(Number(b.getAttribute("data-i"))); });
+    });
+  }
+  function mgFlip(i) {
+    if (MG.lock || MG.solved[i] || MG.open.indexOf(i) >= 0) return;
+    MG.open.push(i);
+    if (MG.open.length < 2) { mgPaint(); return; }
+    MG.moves++;
+    var a = MG.open[0], b = MG.open[1];
+    if (MG.cards[a].p === MG.cards[b].p) {
+      MG.solved[a] = 1; MG.solved[b] = 1; MG.open = [];
+      if (Object.keys(MG.solved).length >= MG.cards.length) {
+        MG.done = true;
+        mgPaint();
+        saveScore("memory", 4, 4, { moves: MG.moves, ms: Date.now() - MG.t0 }).then(function () { refresh(); });
+        return;
+      }
+      mgPaint();
+      return;
+    }
+    MG.lock = true;
+    mgPaint();
+    setTimeout(function () { MG.open = []; MG.lock = false; mgPaint(); }, 700);
   }
   async function renderMemoryGame() {
     var pg = $("#page");
-    if (MG.day !== dayIndex()) { MG = { day: dayIndex(), pairs: null, cards: null, open: [], moves: 0, t0: 0, done: false, lock: false }; }
+    if (MG.day !== dayIndex()) { MG = { day: dayIndex(), pairs: null, cards: null, open: [], moves: 0, t0: 0, done: false, lock: false, solved: {} }; }
     if (!MG.pairs) {
       pg.innerHTML = '<div class="card"><div class="muted small">بنحضّر الكروت…</div></div>';
       MG.pairs = await adhkarPairs();
       var deck = [];
       MG.pairs.forEach(function (p) {
-        deck.push({ p: p.id, side: "a", txt: p.a });
-        deck.push({ p: p.id, side: "b", txt: p.b });
+        deck.push({ p: p.id, txt: p.a });
+        deck.push({ p: p.id, txt: p.b });
       });
       MG.cards = shuffle(deck, rng(gSeed("mgd" + (S.couple ? S.couple.id : "") + dayIndex())));
       MG.t0 = Date.now();
     }
     var rows = await gameRows("memory");
-    var mine = rows.find(function (x) { return x.user_id === S.user.id; });
     var theirs = rows.find(function (x) { return x.user_id !== S.user.id; });
     if (MG.done) {
       var secs = Math.round((Date.now() - MG.t0) / 1000);
       pg.innerHTML = '<div class="card center"><div class="gbig">' + arNum(MG.moves) + " حركة</div>" +
         '<div class="muted small">' + arNum(secs) + " ثانية · ٤ أزواج خلصوا</div></div>" +
-        '<div class="card tight"><div class="row between"><span class="small">' + esc(partnerName2()) + '</span><span class="pg-count">' +
-        (theirs ? (theirs.moves ? arNum(theirs.moves) + " حركة" : "خلص") : "لسه ما لعبش") + "</span></div></div>" +
-        '<button class="btn btn-primary btn-block" id="mg-again">العب تاني</button>';
-      $("#mg-again").addEventListener("click", function () { MG = { day: dayIndex(), pairs: null, cards: null, open: [], moves: 0, t0: 0, done: false, lock: false }; refresh(); });
+        '<div class="card tight"><div class="row between"><span class="small">' + esc(partnerName2()) + "</span>" +
+        '<span class="pg-count">' + (theirs ? (theirs.moves ? arNum(theirs.moves) + " حركة" : "خلص") : "لسه ما لعبش") + "</span></div></div>" +
+        '<button class="btn btn-primary btn-block" id="mg-again">العب تاني</button>' +
+        '<div class="card"><div class="muted small">النص من حصن المسلم زي ما هو، والنتيجة بتتحفظ ليكم انتو الاتنين.</div></div>';
+      $("#mg-again").addEventListener("click", function () {
+        MG = { day: dayIndex(), pairs: null, cards: null, open: [], moves: 0, t0: 0, done: false, lock: false, solved: {} };
+        refresh();
+      });
       return;
     }
-    var matched = {};
-    MG.open.forEach(function (i) { matched[i] = true; });
-    var grid = MG.cards.map(function (c, i) {
-      var open = MG.open.indexOf(i) >= 0;
-      var done = MG.solved && MG.solved.indexOf(i) >= 0;
-      return '<button class="mcard' + (open || done ? " up" : "") + (done ? " done" : "") + '" data-i="' + i + '">' +
-        '<span class="mback">؟</span><span class="mtext">' + esc(c.txt) + "</span></button>";
-    }).join("");
     pg.innerHTML = '<div class="card tight"><div class="row between"><span class="cd-label">ذاكرة الأذكار</span>' +
-      '<span class="pg-count">' + arNum(MG.moves) + " حركة</span></div></div>" +
-      '<div class="mgrid">' + grid + "</div>" +
+      '<span class="pg-count mg-moves">' + arNum(MG.moves) + " حركة</span></div></div>" +
+      '<div class="mgrid"></div>' +
       '<div class="card"><div class="muted small">اضغط كرتين: نص الذكر وأوله من نفس الذكر. النص من حصن المسلم زي ما هو.</div></div>';
-    $$("#page .mcard").forEach(function (b) {
-      b.addEventListener("click", function () { flipCard(Number(b.getAttribute("data-i"))); });
-    });
+    mgPaint();
   }
-  function flipCard(i) {
-    if (MG.lock || MG.open.indexOf(i) >= 0 || (MG.solved && MG.solved.indexOf(i) >= 0)) return;
-    MG.open.push(i);
-    if (MG.open.length < 2) { paintMemory(); return; }
-    MG.moves++;
-    var a = MG.open[0], b = MG.open[1];
-    if (MG.cards[a].p === MG.cards[b].p) {
-      MG.solved = (MG.solved || []).concat([a, b]);
-      MG.open = [];
-      if (MG.solved.length === MG.cards.length) {
-        MG.done = true;
-        var secs = Date.now() - MG.t0;
-        saveScore("memory", 4, 4, { moves: MG.moves, ms: secs }).then(function () { refresh(); });
-        return;
-      }
-      paintMemory();
-      return;
-    }
-    MG.lock = true;
-    paintMemory();
-    setTimeout(function () { MG.open = []; MG.lock = false; paintMemory(); }, 750);
-  }
-  function paintMemory() {
-    $$("#page .mcard").forEach(function (b, idx) {
-      var i = Number(b.getAttribute("data-i"));
-      var open = MG.open.indexOf(i) >= 0 || (MG.solved && MG.solved.indexOf(i) >= 0);
-      b.classList.toggle("up", open);
-      b.classList.toggle("done", !!(MG.solved && MG.solved.indexOf(i) >= 0));
-    });
-    var c = $("#page .pg-count");
-    if (c) c.textContent = arNum(MG.moves) + " حركة";
-  }
-
   async function renderWirdRace() {
     var pg = $("#page");
     var days = [];
