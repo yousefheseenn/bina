@@ -368,7 +368,13 @@
     });
     var notes = await sb.from("notes").select("id", { count: "exact", head: true }).eq("couple_id", S.couple.id);
     var photos = await sb.from("photos").select("id", { count: "exact", head: true }).eq("couple_id", S.couple.id);
-    function cnt(k) { var c = counts[k]; return c ? (c.open ? c.open + " مفتوح" : c.total + " عنصر") : "فاضية"; }
+    function cnt(k) {
+      var c = counts[k];
+      if (!c) return "لسه فاضية";
+      if (c.open === 0) return "خلصتوا كله";
+      if (c.open === 1) return "فيه حاجة واحدة مفتوحة";
+      return "فيه " + c.open + " حاجات مفتوحة";
+    }
     function tile(ico, title, sub, nav, kind) {
       return '<button class="tile" data-nav2="' + nav + '"' + (kind ? ' data-kind="' + kind + '"' : "") + ">" +
         '<div class="ico">' + ico + '</div><div class="tt">' + esc(title) + '</div><div class="ts">' + esc(sub) + "</div></button>";
@@ -376,11 +382,11 @@
     var tiles =
       tile(sIco(S.profile.status_text), "حالتي دلوقتي", sLabel(S.profile.status_text), "status") +
       tile("🙂", "مزاج اليوم", "مزاجك ومزاجه", "mood") +
-      tile("❓", "سؤال اليوم", "سؤال كل يوم", "question") +
+      tile("💭", "سؤال اليوم", "سؤال كل يوم", "question") +
       tile("🤍", "امتنان", "شكراً على…", "gratitude") +
       tile("✅", "قايمة مشتركة", cnt("todo"), "items", "todo") +
-      tile("📝", "ملاحظات", (notes.count || 0) + " ملاحظة", "notes") +
-      tile("📷", "ألبوم الصور", (photos.count || 0) + " صورة", "album") +
+      tile("📝", "ملاحظات", (notes.count || 0) ? "فيه " + notes.count + " ملاحظة" : "لسه مفيش ملاحظات", "notes") +
+      tile("📷", "ألبوم الصور", (photos.count || 0) ? "فيه " + photos.count + " صورة" : "لسه مفيش صور", "album") +
       tile("⏰", "مواعيد وتذكيرات", cnt("dates"), "items", "dates") +
       tile("🎯", "أهدافنا", cnt("goals"), "items", "goals") +
       tile("📸", "ذكرياتنا", cnt("memories"), "items", "memories") +
@@ -399,6 +405,11 @@
     var cfg = KINDS[kind];
     var r = await sb.from("items").select("*").eq("couple_id", S.couple.id).eq("kind", kind).order("created_at", { ascending: false }).limit(200);
     var rows = (r.data || []).slice().sort(function (a, b) { return (a.done ? 1 : 0) - (b.done ? 1 : 0); });
+    var intro = rows.length < 3
+      ? '<div class="card intro"><div class="intro-ico">' + cfg.ico + '</div><h2>' + esc(cfg.t) + '</h2>' +
+        '<p class="muted small">' + esc(cfg.sub) + '، وكل حاجة بتضيفها هنا بتظهر لشريكك على طول.</p>' +
+        (rows.length ? "" : '<p class="muted small">ابدأ بالخانة اللي تحت: اكتب أول حاجة واضغط ‎+‎.</p>') + "</div>"
+      : "";
     var list = rows.length ? '<div class="list">' + rows.map(function (it) {
       var meta = [];
       if (it.due_date) meta.push(fmtDate(it.due_date));
@@ -411,9 +422,9 @@
         (meta.length ? '<div class="ts">' + esc(meta.join(" · ")) + "</div>" : "") +
         (cfg.progress ? '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, it.progress)) + '%"></i></div>' : "") +
         "</div>" + '<button class="xbtn" data-del="' + it.id + '">×</button></div>';
-    }).join("") + "</div>" : '<div class="card empty">لسه مفيش حاجة هنا</div>';
+    }).join("") + "</div>" : "";
 
-    $("#page").innerHTML = list +
+    $("#page").innerHTML = intro + list +
       '<div class="addbar"><input id="item-input" type="text" maxlength="120" placeholder="' + esc(cfg.ph) + '">' +
       (cfg.date ? '<input id="item-date" type="date" style="max-width:130px;background:#fff">' : "") +
       '<button class="round" id="item-add">+</button></div>';
@@ -561,12 +572,17 @@
   async function renderNotes() {
     var r = await sb.from("notes").select("id,title,body,updated_at").eq("couple_id", S.couple.id).order("updated_at", { ascending: false }).limit(100);
     var rows = r.data || [];
+    var intro = rows.length < 3
+      ? '<div class="card intro"><div class="intro-ico">📝</div><h2>ملاحظات</h2>' +
+        '<p class="muted small">مساحة للكلام المكتوب: حاجة عايزين تفتكروها، فكرة، أو رسالة لبعض.</p>' +
+        (rows.length ? "" : '<p class="muted small">اضغط ‎+‎ تحت واكتب أول ملاحظة، وهتظهر عند شريكك على طول.</p>') + "</div>"
+      : "";
     var list = rows.length ? '<div class="list">' + rows.map(function (n) {
       return '<div class="li" data-note="' + n.id + '"><div class="txt"><div class="tt">' + esc(n.title || "بدون عنوان") + "</div>" +
         '<div class="ts">' + esc((n.body || "").slice(0, 80)) + "</div></div>" +
         '<button class="xbtn" data-ndel="' + n.id + '">×</button></div>';
-    }).join("") + "</div>" : '<div class="card empty">مفيش ملاحظات لسه</div>';
-    $("#page").innerHTML = list + '<div class="addbar"><input id="note-new" type="text" placeholder="ملاحظة جديدة…"><button class="round" id="note-add">+</button></div>';
+    }).join("") + "</div>" : "";
+    $("#page").innerHTML = intro + list + '<div class="addbar"><input id="note-new" type="text" placeholder="ملاحظة جديدة…"><button class="round" id="note-add">+</button></div>';
     $("#note-add").addEventListener("click", newNote);
     $("#note-new").addEventListener("keydown", function (e) { if (e.key === "Enter") newNote(); });
     $$("#page [data-note]").forEach(function (el) {
