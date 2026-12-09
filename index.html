@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=13">
+<link rel="stylesheet" href="./styles.css?v=15">
 <title>بينا</title>
 </head>
 <body>
@@ -31,15 +31,15 @@
         <button class="seg-btn active" data-mode="in">دخول</button>
         <button class="seg-btn" data-mode="up">حساب جديد</button>
       </div>
-      <label class="field"><span>الإيميل</span>
-        <input id="auth-email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"></label>
+      <label class="field"><span>رقم التليفون</span>
+        <input id="auth-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
       <label class="field" id="field-name" style="display:none"><span>اسمك</span>
         <input id="auth-name" type="text" autocomplete="nickname" placeholder="اسمك أو لقبك"></label>
       <label class="field"><span>الباسورد</span>
         <input id="auth-pass" type="password" autocomplete="current-password" placeholder="٦ حروف على الأقل"></label>
       <p id="auth-error" class="error" hidden></p>
       <button id="auth-submit" class="btn btn-primary btn-block">دخول</button>
-      <p class="hint" id="auth-hint">مفيش حساب؟ اضغط "حساب جديد" واعمل واحد في ثانية.</p>
+      <p class="hint" id="auth-hint">مفيش حساب؟ اضغط "حساب جديد" واعمل واحد في ثانية. الرقم والباسورد بس، من غير إيميل.</p>
     </div>
     <p class="tiny">مفيش لوكيشن في التطبيق ده خالص.</p>
   </div>
@@ -151,6 +151,6 @@
 <div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="./config.js"></script>
-<script src="./app.js?v=13"></script>
+<script src="./app.js?v=15"></script>
 </body>
 </html>
