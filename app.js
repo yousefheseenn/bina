@@ -292,6 +292,7 @@
 
   function go(name, kind) {
     if (S.qScroll) { try { window.removeEventListener("scroll", S.qScroll); } catch (e) {} S.qScroll = null; }
+    S.prevRoute = S.route.name; S.prevKind = S.route.kind;
     S.route = { name: name, kind: kind || null };
     var titles = {
       home: "بينا", hub: "كل حاجة", me: "إحنا", status: "حالتي دلوقتي", mood: "مزاج اليوم",
@@ -304,7 +305,8 @@
     $$("#tabbar .tab").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-nav") === name); });
     window.scrollTo(0, 0);
     var p = $("#page");
-    if (p && !p.classList.contains("page-in")) { p.innerHTML = skeleton(); animatePage(); }
+    var changed = (S.prevRoute !== name || S.prevKind !== (kind || null));
+    if (p && changed) { p.innerHTML = skeleton(); animatePage(); }
     refresh();
   }
   function slowFallback() {
