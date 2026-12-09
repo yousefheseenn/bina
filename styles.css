@@ -414,3 +414,5 @@ html{scroll-behavior:smooth}
 .more[open] summary{margin-bottom:14px}
 .more-body .card{margin-bottom:10px}
 .more-body .sec-title{margin-top:14px}
+.page-in{animation:none!important}
+#page > .card{animation:none!important}
