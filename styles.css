@@ -523,3 +523,13 @@ input[type=date]:focus,input[type=number]:focus,textarea:focus{
 .empty{border-radius:18px;padding:24px 16px}
 .album{grid-template-columns:1fr 1fr;gap:8px}
 .album figure{aspect-ratio:4/5;border-radius:16px}
+
+/* ===== games: collapsible group + word options ===== */
+.hgames{background:rgba(255,255,255,.55);border-radius:18px;overflow:hidden;margin:0}
+.hgames summary{list-style:none;cursor:pointer}
+.hgames summary::-webkit-details-marker{display:none}
+.hgames[open] summary .hchev{transform:rotate(90deg)}
+.hgames .hrow{padding-inline-start:24px}
+.hgames summary .hs{margin-inline-start:auto;text-align:left}
+.wword{font-size:26px;font-weight:700;color:var(--accent);text-align:center;margin:14px 0 16px;line-height:1.6}
+.wopt{font-size:13px;line-height:2}
