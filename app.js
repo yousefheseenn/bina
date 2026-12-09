@@ -1299,7 +1299,7 @@
 
   /* ---------- حصالة ---------- */
   function money(n) {
-    try { return Number(n).toLocaleString("ar-EG", { maximumFractionDigits: 0 }) + " جنيه"; } catch (e) { return n + " جنيه"; }
+    try { return Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 }) + " جنيه"; } catch (e) { return n + " جنيه"; }
   }
   async function piggyData() {
     var res = await Promise.all([
@@ -1427,7 +1427,7 @@
   var WIRD_TARGET = 5;
   var QIDX = null, QSUR = {}, QSEARCH = null, ADH = null;
   function pad3(n) { return ("00" + n).slice(-3); }
-  function arNum(n) { try { return Number(n).toLocaleString("ar-EG"); } catch (e) { return String(n); } }
+  function arNum(n) { try { return Number(n).toLocaleString("en-US"); } catch (e) { return String(n); } }
   async function qIndex() {
     if (QIDX) return QIDX;
     var r = await fetch("quran/index.json", { cache: "force-cache" });
