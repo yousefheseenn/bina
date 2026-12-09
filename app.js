@@ -318,6 +318,7 @@
   }
   function refresh() {
     if (!S.couple) { renderPairChoice(); return; }
+    if (!QIDX) qIndex().catch(function () {});
     netOn();
     clearTimeout(S.wd);
     S.wd = setTimeout(slowFallback, 7000);
@@ -976,11 +977,13 @@
       }
     }
     function bindRows() {
-      $$("#qbody .qrow").forEach(function (row) {
-        row.addEventListener("click", function () {
-          var s = row.getAttribute("data-s");
-          go("surah", s);
-        });
+      var body = $("#qbody");
+      if (!body || body.dataset.bound) return;
+      body.dataset.bound = "1";
+      body.addEventListener("click", function (ev) {
+        var row = ev.target.closest ? ev.target.closest(".qrow") : null;
+        if (!row) return;
+        go("surah", row.getAttribute("data-s"));
       });
     }
     $("#page").innerHTML =
@@ -1002,9 +1005,19 @@
   }
 
   async function renderSurah(n) {
-    var idx = await qIndex();
-    var meta = idx.surahs[n - 1];
-    var s = await qSurah(n);
+    var idx, meta, s;
+    try {
+      idx = await qIndex();
+      meta = idx.surahs[n - 1];
+      s = await qSurah(n);
+    } catch (e) {
+      $("#page").innerHTML = '<div class="card center"><div style="font-weight:600;margin-bottom:6px">مش عارفين نحمّل السورة</div>' +
+        '<div class="muted small">يمكن النت قطع. جرّب تاني.</div>' +
+        '<button class="btn btn-primary btn-block" id="q-retry" style="margin-top:12px">حاول تاني</button></div>';
+      var rb = $("#q-retry");
+      if (rb) rb.addEventListener("click", function () { go("surah", String(n)); });
+      return;
+    }
     var st = await wirdState();
     var startAyah = (st.surah === n) ? st.ayah : 1;
     $("#appbar-title").textContent = meta.name;
