@@ -1,7 +1,7 @@
 :root{
   --ink:#2a2024;
   --ink-2:#4d4046;
-  --muted:#544851;
+  --muted:#493d44;
   --accent:#a8475c;
   --accent-2:#c9768a;
   --accent-soft:rgba(255,255,255,.62);
@@ -10,7 +10,7 @@
   --glass:rgba(255,255,255,.36);
   --glass-strong:rgba(255,255,255,.58);
   --glass-line:rgba(255,255,255,.92);
-  --blur:blur(30px) saturate(185%);
+  --blur:blur(16px) saturate(160%);
   --shadow:0 20px 44px rgba(58,38,48,.16), 0 3px 10px rgba(58,38,48,.07);
   --r:26px;
   --safe-b:env(safe-area-inset-bottom,0px);
@@ -48,8 +48,11 @@ p{margin:0 0 10px}
 hr{border:0;border-top:1px solid rgba(120,90,100,.12);margin:22px 0}
 
 /* ---------- glass primitives ---------- */
-.panel,.card,.list,.tile,.sheet-body,.seg,.addbar,.toast{
+.panel,.card,.sheet-body,.addbar,.toast{
   -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+}
+.list,.tile,.seg{
+  -webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%);
 }
 .panel,.card,.list,.tile{
   background:linear-gradient(180deg,rgba(255,255,255,.46),rgba(255,255,255,.24));
@@ -62,11 +65,11 @@ hr{border:0;border-top:1px solid rgba(120,90,100,.12);margin:22px 0}
 
 /* ---------- aurora (animated color under the glass) ---------- */
 .aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.aurora i{position:absolute;display:block;border-radius:50%;filter:blur(42px);will-change:transform}
-.aurora i:nth-child(1){width:70vmax;height:70vmax;inset-inline-start:-24vmax;top:-14vmax;background:radial-gradient(circle at 40% 40%,rgba(255,104,150,.98),rgba(255,104,150,0) 64%);animation:drift1 28s ease-in-out infinite alternate}
-.aurora i:nth-child(2){width:64vmax;height:64vmax;inset-inline-end:-26vmax;top:2vmax;background:radial-gradient(circle at 50% 50%,rgba(112,148,255,.95),rgba(112,148,255,0) 66%);animation:drift2 34s ease-in-out infinite alternate}
-.aurora i:nth-child(3){width:66vmax;height:66vmax;inset-inline-start:-16vmax;bottom:-22vmax;background:radial-gradient(circle at 50% 50%,rgba(255,170,96,.95),rgba(255,170,96,0) 66%);animation:drift3 30s ease-in-out infinite alternate}
-.aurora i:nth-child(4){width:58vmax;height:58vmax;inset-inline-end:-14vmax;bottom:-14vmax;background:radial-gradient(circle at 50% 50%,rgba(96,224,196,.9),rgba(96,224,196,0) 68%);animation:drift4 38s ease-in-out infinite alternate}
+.aurora i{position:absolute;display:block;border-radius:50%}
+.aurora i:nth-child(1){width:70vmax;height:70vmax;inset-inline-start:-24vmax;top:-14vmax;background:radial-gradient(circle at 40% 40%,rgba(255,104,150,.98),rgba(255,104,150,0) 64%);animation:drift1 40s ease-in-out infinite alternate;will-change:transform}
+.aurora i:nth-child(2){width:64vmax;height:64vmax;inset-inline-end:-26vmax;top:2vmax;background:radial-gradient(circle at 50% 50%,rgba(112,148,255,.95),rgba(112,148,255,0) 66%);}
+.aurora i:nth-child(3){width:66vmax;height:66vmax;inset-inline-start:-16vmax;bottom:-22vmax;background:radial-gradient(circle at 50% 50%,rgba(255,170,96,.95),rgba(255,170,96,0) 66%);}
+.aurora i:nth-child(4){width:58vmax;height:58vmax;inset-inline-end:-14vmax;bottom:-14vmax;background:radial-gradient(circle at 50% 50%,rgba(96,224,196,.9),rgba(96,224,196,0) 68%);}
 @keyframes drift1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(5vmax,6vmax,0) scale(1.14)}}
 @keyframes drift2{from{transform:translate3d(0,0,0) scale(1.05)}to{transform:translate3d(-6vmax,5vmax,0) scale(.94)}}
 @keyframes drift3{from{transform:translate3d(0,0,0) scale(.96)}to{transform:translate3d(4vmax,-6vmax,0) scale(1.12)}}
@@ -92,7 +95,7 @@ input[type=text],input[type=email],input[type=tel],input[type=password],input[ty
   transition:background .15s,border-color .15s;
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
 }
-input::placeholder,textarea::placeholder{color:#a2949a}
+input::placeholder,textarea::placeholder{color:#6e6169}
 input:focus,textarea:focus{background:rgba(255,255,255,.8);border-color:rgba(168,71,92,.35)}
 textarea{resize:vertical;min-height:70px}
 .btn{border:0;border-radius:17px;padding:13px 20px;font:inherit;font-weight:600;cursor:pointer;transition:transform .08s,opacity .15s}
@@ -253,14 +256,14 @@ html{scroll-behavior:smooth}
 #tabbar .tab svg{transition:transform .2s ease}
 #tabbar .tab.active svg{transform:translateY(-1px)}
 #page{will-change:opacity}
-.page-in{animation:pageIn .26s cubic-bezier(.2,.8,.25,1) both}
-@keyframes pageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.page-in{animation:pageIn .2s cubic-bezier(.2,.8,.25,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: no-preference){
-  .grid .tile{animation:rise .34s cubic-bezier(.2,.8,.25,1) both}
-  .list .li{animation:rise .3s ease both}
-  #page > .card{animation:rise .32s cubic-bezier(.2,.8,.25,1) both}
+  .grid .tile{animation:rise .22s cubic-bezier(.2,.8,.25,1) both}
+  .list .li{animation:rise .18s ease both}
+  #page > .card{animation:rise .22s cubic-bezier(.2,.8,.25,1) both}
 }
-@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){
   *{animation:none!important;transition:none!important}
   html{scroll-behavior:auto}
