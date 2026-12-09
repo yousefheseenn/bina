@@ -232,24 +232,59 @@
     else toast(t);
   }
   function openUnpair() { $("#sheet-unpair").hidden = false; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // يمسح كل صور المساحة صفحة صفحة، وبيرجع بعدد اللي اتمسح والباقي (لازم يبقى صفر)
+  async function purgePhotos(cid) {
+    var bucket = sb.storage.from("photos");
+    var removed = 0;
+    for (var round = 0; round < 80; round++) {
+      var ls = await bucket.list(cid, { limit: 100 });
+      if (ls.error) throw ls.error;
+      var names = (ls.data || []).map(function (f) { return f && f.name; }).filter(Boolean);
+      if (!names.length) return { removed: removed, left: 0 };
+      var rm = await bucket.remove(names.map(function (n) { return cid + "/" + n; }));
+      if (rm.error) throw rm.error;
+      var done = (rm.data || []).length;
+      removed += done;
+      if (!done) throw new Error("remove-returned-nothing");
+    }
+    var chk = await bucket.list(cid, { limit: 100 });
+    if (chk.error) throw chk.error;
+    return { removed: removed, left: (chk.data || []).length };
+  }
+  async function purgePhotosWithRetry(cid) {
+    var last = "";
+    for (var i = 0; i < 3; i++) {
+      try {
+        var r = await purgePhotos(cid);
+        if (r.left === 0) return { ok: true, removed: r.removed };
+        last = "فاضل " + arNum(r.left) + " ملف";
+      } catch (e) { last = (e && e.message) || String(e); }
+      if (i < 2) await sleep(600 + i * 800);
+    }
+    return { ok: false, err: last };
+  }
   async function doUnpair() {
     $("#sheet-unpair").hidden = true;
     var cid = S.couple ? S.couple.id : null;
-    try {
-      if (cid) {
-        var ls = await sb.storage.from("photos").list(cid, { limit: 200 });
-        if (!ls.error && ls.data && ls.data.length) {
-          await sb.storage.from("photos").remove(ls.data.map(function (f) { return cid + "/" + f.name; }));
-        }
+    var purge = { ok: true, removed: 0 };
+    if (cid) {
+      toast("بنمسح الصور من التخزين…");
+      purge = await purgePhotosWithRetry(cid);
+      if (!purge.ok) {
+        toast("الصور مش اتأكدنا إنها اتمسحت (" + purge.err + "). مفيش حاجة اتمسحت، جرّب تاني.");
+        return;
       }
-    } catch (e) {}
+    }
     var r = await sb.rpc("unpair");
     if (r.error) return toast("مش اتعمل: " + errMsg(r.error));
     clearInterval(watchTimer); clearInterval(S.poll);
     if (S.ch) { try { sb.removeChannel(S.ch); } catch (e) {} S.ch = null; }
     S.couple = null; S.partner = null; S.route = { name: "home", kind: null };
     if (S.profile) { S.profile.couple_id = null; S.profile.status_text = null; }
-    toast("اتفك الربط، والمساحة المشتركة اتمسحت");
+    toast(purge.removed
+      ? "اتفك الربط، والمساحة والصور اتمسحوا (" + arNum(purge.removed) + " صورة)"
+      : "اتفك الربط، والمساحة اتمسحت");
     renderPairChoice();
   }
   async function doSignOut() {
