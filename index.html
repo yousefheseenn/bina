@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=58">
+<link rel="stylesheet" href="./styles.css?v=59">
 <title>بينا</title>
 </head>
 <body>
@@ -122,22 +122,53 @@
   <div class="sheet-body">
     <div class="sheet-head"><span></span><strong>الإعدادات</strong>
       <button class="btn btn-link" id="settings-close">تم</button></div>
-    <label class="field"><span>اسمك</span><input id="set-name" type="text" placeholder="اسمك"></label>
-    <button class="btn btn-soft btn-block" id="set-name-save">حفظ الاسم</button>
-    <hr>
-    <label class="field"><span>اسم اليوم المهم</span><input id="set-date-label" type="text" placeholder="عيد جوازنا / أول يوم"></label>
-    <label class="field"><span>التاريخ</span><input id="set-date" type="date"></label>
-    <button class="btn btn-soft btn-block" id="set-date-save">حفظ اليوم المهم</button>
-    <hr>
-    <div class="row between"><span class="muted">كود الربط</span><span class="big-code small" id="set-code">------</span></div>
-    <button class="btn btn-soft btn-block" id="set-copy-code">انسخ الكود</button>
-    <hr>
-    <hr>
-    <p class="muted small" style="margin-bottom:10px">إلغاء الربط بيمسح المساحة المشتركة كلها: القايمة، الملاحظات، الصور، الأجوبة، المزاج، الامتنان، وكل حاجة تانية. مفيش رجوع بعدها.</p>
-    <button class="btn btn-danger btn-block" id="set-unpair">إلغاء الربط</button>
-    <hr>
-    <button class="btn btn-soft btn-block" id="btn-signout">خروج من الحساب</button>
-    <p class="tiny">مفيش لوكيشن في التطبيق ده خالص: لا GPS ولا خرائط ولا إحداثيات.</p>
+
+    <div class="hsec">الحساب</div>
+    <div class="hgroup">
+      <div class="hrow2"><span class="hico">👤</span><span class="ht">اسمك</span>
+        <input id="set-name" class="hinput" type="text" placeholder="اسمك">
+        <button class="hact" id="set-name-save">حفظ</button></div>
+      <button class="hrow2 asbtn" id="btn-signout"><span class="hico">↩︎</span><span class="ht">خروج من الحساب</span><span class="hs">هترجع لصفحة الدخول</span><span class="hchev">›</span></button>
+    </div>
+
+    <div class="hsec">الشريك</div>
+    <div class="hgroup">
+      <div class="hrow2"><span class="hico">💗</span><span class="ht">يومنا المهم</span>
+        <input id="set-date-label" class="hinput" type="text" placeholder="عيد جوازنا"></div>
+      <div class="hrow2"><span class="hico">📅</span><span class="ht">التاريخ</span>
+        <input id="set-date" class="hinput" type="date">
+        <button class="hact" id="set-date-save">حفظ</button></div>
+      <div class="hrow2"><span class="hico">🔗</span><span class="ht">كود الربط</span>
+        <span class="hs" id="set-code" style="font-weight:700;color:var(--accent)">------</span>
+        <button class="hact" id="set-copy-code">انسخ</button></div>
+      <button class="hrow2 asbtn" id="set-unpair"><span class="hico">⚠︎</span><span class="ht">إلغاء الربط</span><span class="hs">بيمسح المساحة المشتركة</span><span class="hchev">›</span></button>
+    </div>
+
+    <div class="hsec">الإشعارات</div>
+    <div class="hgroup">
+      <button class="hrow2 asbtn" id="set-notifs"><span class="hico">🔔</span><span class="ht">إشعاراتك</span><span class="hs">من شريكك جوه التطبيق</span><span class="hchev">›</span></button>
+      <div class="hrow2"><span class="hico">📵</span><span class="ht">إشعارات الموبايل</span><span class="hs">مش مفعّلة</span></div>
+    </div>
+
+    <div class="hsec">المظهر</div>
+    <div class="hgroup">
+      <div class="hrow2"><span class="hico">🎨</span><span class="ht">الألوان</span><span class="hs">وردي دافي</span></div>
+      <div class="hrow2"><span class="hico">🌙</span><span class="ht">تقليل الحركة</span><span class="hs">أنيميشن أقل</span>
+        <button class="hact ghost" id="set-motion">إيقاف</button></div>
+    </div>
+
+    <div class="hsec">الخصوصية</div>
+    <div class="hgroup">
+      <div class="hrow2"><span class="hico">📍</span><span class="ht">لوكيشن</span><span class="hs">مفيش خالص</span></div>
+      <div class="hrow2"><span class="hico">🔒</span><span class="ht">بياناتكم</span><span class="hs">بينكم انتو الاتنين بس</span></div>
+    </div>
+
+    <div class="hsec">عن التطبيق</div>
+    <div class="hgroup">
+      <div class="hrow2"><span class="hico">🤍</span><span class="ht">بينا</span><span class="hs" id="set-ver">نسخة 59</span></div>
+      <div class="hrow2"><span class="hico">📖</span><span class="ht">نص القرآن</span><span class="hs">api.alquran.cloud</span></div>
+      <div class="hrow2"><span class="hico">🤲</span><span class="ht">الأذكار</span><span class="hs">حصن المسلم</span></div>
+    </div>
   </div>
 </div>
 
@@ -157,6 +188,6 @@
 <div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="./config.js"></script>
-<script src="./app.js?v=58"></script>
+<script src="./app.js?v=59"></script>
 </body>
 </html>
