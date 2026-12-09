@@ -278,3 +278,28 @@ html{scroll-behavior:smooth}
 .card.mem{display:flex;align-items:center;gap:12px;padding:10px;width:100%;text-align:start;font:inherit;color:var(--ink);border:1px solid var(--glass-line);cursor:pointer}
 .card.mem img{width:62px;height:62px;border-radius:16px;object-fit:cover;flex:none;background:rgba(0,0,0,.04)}
 .card.mem .mem-date{font-weight:600;font-size:14.5px}
+
+/* ---------- quran + adhkar ---------- */
+.qtabs{display:flex;gap:8px;margin:0 0 14px}
+.qtab{flex:1;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.5);border-radius:16px;padding:10px 8px;font:inherit;font-size:13.5px;font-weight:600;color:#3f343b;cursor:pointer}
+.qtab.on{background:var(--accent);border-color:transparent;color:#fff;box-shadow:0 10px 22px rgba(168,71,92,.22)}
+.qrow{cursor:pointer}
+.qnum{min-width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);font-size:12.5px;color:var(--accent);font-weight:600}
+.bar{height:8px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:999px}
+.qhead{margin-bottom:14px}
+.qname{font-size:20px;font-weight:700;letter-spacing:-.2px}
+.qread{padding:4px 2px 120px}
+.ayah{font-size:20px;line-height:2.15;margin:0 0 14px;text-align:justify;color:#241b20}
+.ayah.here{background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.95);border-radius:16px;padding:10px 12px;box-shadow:0 8px 20px rgba(58,38,48,.08)}
+.an{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:999px;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.95);font-size:11.5px;color:var(--accent);font-weight:600;margin:0 4px;vertical-align:middle}
+.sajda{color:var(--accent)}
+.qnav{display:flex;gap:10px;justify-content:space-between;margin-bottom:110px}
+.qnav .btn{flex:1}
+.qbar{position:fixed;bottom:calc(88px + var(--safe-b));inset-inline:14px;z-index:18;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:20px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.92);box-shadow:0 14px 34px rgba(58,38,48,.14);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);max-width:572px;margin:0 auto}
+.qbar-txt{flex:1;font-size:12.5px;color:#3f343b;font-weight:600}
+.li.adh{align-items:flex-start;gap:12px;padding:16px 18px}
+.adh-t{font-size:15px;line-height:1.95;color:#241b20}
+.li.adh.done{opacity:.62}
+.adh-btn{flex:none;min-width:52px;height:38px;border-radius:14px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.75);font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}
+.adh-btn.on{background:var(--accent);color:#fff;border-color:transparent}
