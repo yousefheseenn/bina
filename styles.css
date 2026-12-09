@@ -7,7 +7,7 @@
   --accent-soft:rgba(255,255,255,.62);
   --ok:#4f8a63;
   --danger:#b04a41;
-  --glass:rgba(255,255,255,.44);
+  --glass:rgba(255,255,255,.36);
   --glass-strong:rgba(255,255,255,.58);
   --glass-line:rgba(255,255,255,.92);
   --blur:blur(30px) saturate(185%);
@@ -52,7 +52,7 @@ hr{border:0;border-top:1px solid rgba(120,90,100,.12);margin:22px 0}
   -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
 }
 .panel,.card,.list,.tile{
-  background:var(--glass);
+  background:linear-gradient(180deg,rgba(255,255,255,.52),rgba(255,255,255,.28));
   border:1px solid var(--glass-line);
   box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.35);
 }
@@ -63,10 +63,10 @@ hr{border:0;border-top:1px solid rgba(120,90,100,.12);margin:22px 0}
 /* ---------- aurora (animated color under the glass) ---------- */
 .aurora{position:fixed;inset:-25vmax;z-index:0;pointer-events:none;overflow:hidden}
 .aurora i{position:absolute;display:block;border-radius:50%;filter:blur(42px);will-change:transform}
-.aurora i:nth-child(1){width:56vmax;height:56vmax;inset-inline-start:-8vmax;top:-8vmax;background:radial-gradient(circle at 35% 35%,rgba(255,140,172,.85),rgba(255,140,172,0) 62%);animation:drift1 28s ease-in-out infinite alternate}
-.aurora i:nth-child(2){width:50vmax;height:50vmax;inset-inline-end:-10vmax;top:6vmax;background:radial-gradient(circle at 50% 50%,rgba(150,176,255,.8),rgba(150,176,255,0) 64%);animation:drift2 34s ease-in-out infinite alternate}
-.aurora i:nth-child(3){width:54vmax;height:54vmax;inset-inline-start:6vmax;bottom:-12vmax;background:radial-gradient(circle at 50% 50%,rgba(255,196,140,.8),rgba(255,196,140,0) 64%);animation:drift3 30s ease-in-out infinite alternate}
-.aurora i:nth-child(4){width:44vmax;height:44vmax;inset-inline-end:2vmax;bottom:-6vmax;background:radial-gradient(circle at 50% 50%,rgba(160,232,214,.75),rgba(160,232,214,0) 66%);animation:drift4 38s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:58vmax;height:58vmax;inset-inline-start:-8vmax;top:-10vmax;background:radial-gradient(circle at 40% 40%,rgba(255,104,150,.98),rgba(255,104,150,0) 64%);animation:drift1 28s ease-in-out infinite alternate}
+.aurora i:nth-child(2){width:52vmax;height:52vmax;inset-inline-end:-12vmax;top:4vmax;background:radial-gradient(circle at 50% 50%,rgba(112,148,255,.95),rgba(112,148,255,0) 66%);animation:drift2 34s ease-in-out infinite alternate}
+.aurora i:nth-child(3){width:56vmax;height:56vmax;inset-inline-start:2vmax;bottom:-14vmax;background:radial-gradient(circle at 50% 50%,rgba(255,170,96,.95),rgba(255,170,96,0) 66%);animation:drift3 30s ease-in-out infinite alternate}
+.aurora i:nth-child(4){width:46vmax;height:46vmax;inset-inline-end:0vmax;bottom:-8vmax;background:radial-gradient(circle at 50% 50%,rgba(96,224,196,.9),rgba(96,224,196,0) 68%);animation:drift4 38s ease-in-out infinite alternate}
 @keyframes drift1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(5vmax,6vmax,0) scale(1.14)}}
 @keyframes drift2{from{transform:translate3d(0,0,0) scale(1.05)}to{transform:translate3d(-6vmax,5vmax,0) scale(.94)}}
 @keyframes drift3{from{transform:translate3d(0,0,0) scale(.96)}to{transform:translate3d(4vmax,-6vmax,0) scale(1.12)}}
