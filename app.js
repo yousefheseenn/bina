@@ -151,7 +151,7 @@
     var user = u.data ? u.data.user : null;
     if (!user) { showScreen("screen-auth"); return; }
     S.user = user;
-    var prof = (await sb.from("profiles").select("id,display_name,couple_id,status_text,status_at").eq("id", user.id).maybeSingle()).data;
+    var prof = (await sb.from("profiles").select("id,display_name,couple_id,status_text,status_at,notif_seen_at").eq("id", user.id).maybeSingle()).data;
     if (!prof) {
       var meta = user.user_metadata || {};
       await sb.from("profiles").insert({ id: user.id, display_name: meta.display_name || (user.email || "").split("@")[0] });
@@ -321,6 +321,7 @@
     });
     $("#back-btn").addEventListener("click", function () { go(S.route.name === "hub" ? "home" : "hub"); });
     $("#btn-settings").addEventListener("click", function () { $("#sheet-settings").hidden = false; });
+    $("#btn-bell").addEventListener("click", function () { go("notifs"); });
     $("#settings-close").addEventListener("click", function () { $("#sheet-settings").hidden = true; });
     $("#set-name-save").addEventListener("click", saveName);
     $("#set-date-save").addEventListener("click", saveDate);
@@ -341,7 +342,9 @@
       home: "بينا", hub: "كل حاجة", me: "إحنا", status: "حالتي دلوقتي", mood: "مزاج اليوم",
       question: "سؤال اليوم", gratitude: "امتنان", notes: "ملاحظات", album: "ألبوم الصور",
       countdown: "يومنا المهم", quiz: "كويز عن بعض",
-      quran: "المصحف", surah: "المصحف", adhkar: "أذكاري"
+      quran: "المصحف", surah: "المصحف", adhkar: "أذكاري", prayers: "صلواتنا", wird: "وردنا",
+      nudge: "افتكرتك", remind: "ذكرني", counter: "عدّاد استغفارنا", ayah: "آية اليوم",
+      dua: "دعوتنا", notifs: "الإشعارات"
     };
     $("#appbar-title").textContent = kind ? KINDS[kind].t : (titles[name] || "بينا");
     $("#back-btn").hidden = (name === "home" || name === "hub" || name === "me");
@@ -363,6 +366,7 @@
   }
   function refresh() {
     if (!S.couple) { renderPairChoice(); return; }
+    updateBell();
     if (!QIDX) qIndex().catch(function () {});
     netOn();
     clearTimeout(S.wd);
@@ -389,6 +393,14 @@
     if (n === "quran") return renderQuran();
     if (n === "surah") return renderSurah(Number(k) || 1);
     if (n === "adhkar") return renderAdhkar();
+    if (n === "prayers") return renderPrayers();
+    if (n === "wird") return renderQuran("wird");
+    if (n === "nudge") return renderNudge();
+    if (n === "remind") return renderRemind();
+    if (n === "counter") return renderCounter();
+    if (n === "ayah") return renderAyah();
+    if (n === "dua") return renderDua();
+    if (n === "notifs") return renderNotifs();
     if (k) return renderItems(k);
   }
 
@@ -443,12 +455,31 @@
       sb.from("items").select("id,title,due_date").eq("couple_id", S.couple.id).eq("kind", "dates").not("due_date", "is", null).order("due_date", { ascending: true }).limit(3),
       sb.from("gratitude").select("user_id,text").eq("couple_id", S.couple.id).eq("day", todayKey()),
       sb.from("photos").select("id,storage_path,created_at").eq("couple_id", S.couple.id).order("created_at", { ascending: true }).limit(1),
-      sb.from("wird").select("ayahs").eq("user_id", S.user.id).eq("day", todayKey()).maybeSingle(),
-      S.partner ? sb.from("profiles").select("id,display_name,status_text,status_at,last_seen").eq("id", S.partner.id).maybeSingle() : Promise.resolve({ data: null })
+      sb.from("wird").select("user_id,ayahs").eq("couple_id", S.couple.id).eq("day", todayKey()),
+      S.partner ? sb.from("profiles").select("id,display_name,status_text,status_at,last_seen").eq("id", S.partner.id).maybeSingle() : Promise.resolve({ data: null }),
+      sb.from("prayers").select("user_id,fajr,dhuhr,asr,maghrib,isha").eq("couple_id", S.couple.id).eq("day", todayKey()),
+      sb.from("nudges").select("id,kind,label,created_at").eq("to_user", S.user.id).is("seen_at", null).order("created_at", { ascending: false }).limit(1),
+      sb.from("duas").select("user_id,text").eq("couple_id", S.couple.id),
+      sb.from("counters").select("total,today_day,today_count").eq("couple_id", S.couple.id).eq("kind", "istighfar").maybeSingle()
     ]);
     var m = res[0], dq = res[1], dates = res[2], gr = res[3], ph = res[4], wd = res[5];
-    var wirdDone = (wd && wd.data && wd.data.ayahs) || 0;
     if (res[6] && res[6].data) S.partner = res[6].data;
+    var wrows = (wd && wd.data) || [];
+    var myWirdRow = wrows.filter(function (x) { return x.user_id === S.user.id; })[0];
+    var thWirdRow = wrows.filter(function (x) { return x.user_id !== S.user.id; })[0];
+    var wirdDone = (myWirdRow && myWirdRow.ayahs) || 0;
+    var wirdTheirs = (thWirdRow && thWirdRow.ayahs) || 0;
+    var pRows = (res[7] && res[7].data) || [];
+    var prMine = pRows.filter(function (x) { return x.user_id === S.user.id; })[0] || null;
+    var prTheirs = pRows.filter(function (x) { return x.user_id !== S.user.id; })[0] || null;
+    var partnerName = (S.partner && S.partner.display_name) || "شريكك";
+    var nuRow = (res[8] && res[8].data && res[8].data[0]) || null;
+    var duaRows = (res[9] && res[9].data) || [];
+    var duaTheirs = duaRows.filter(function (x) { return x.user_id !== S.user.id && x.text; })[0] || null;
+    var cntRow = res[10] && res[10].data;
+    var cntTotal = (cntRow && cntRow.total) || 0;
+    var av = null;
+    try { av = await ayahOfDay(); } catch (e) { av = null; }
     var answered = (dq.data || []).some(function (x) { return x.user_id === S.user.id; });
     var grMine = (gr.data || []).find(function (x) { return x.user_id === S.user.id; });
     var moodMine = m.mine ? m.mine.mood : "";
@@ -486,6 +517,14 @@
       } catch (e) {}
     }
 
+    var nudgeHtml = nuRow ? '<div class="card nudge-card"><div class="row between"><div><div class="nudge-t">' + esc(nuRow.label) + "</div>" +
+      '<div class="muted small">من ' + esc(partnerName) + " · " + esc(relTime(nuRow.created_at)) + "</div></div>" +
+      '<button class="btn btn-primary btn-sm" id="nudge-ok">تمام</button></div></div>' : "";
+    var ayahCard = av ? '<button class="card ayah-card" id="go-ayah"><div class="muted small">آية اليوم</div>' +
+      '<div class="ayah-day-t">' + esc(av.t) + "</div>" +
+      '<div class="muted small">' + esc(av.name) + " · آية " + arNum(av.a) + "</div></button>" : "";
+    var duaCard = duaTheirs ? '<div class="card"><div class="muted small">دعوة ' + esc(partnerName) + " ليك</div>" +
+      '<div class="dua-text">' + esc(duaTheirs.text) + "</div></div>" : "";
     $("#page").innerHTML =
       '<div class="duo">' +
         '<div class="card duo-card hero">' +
@@ -501,6 +540,7 @@
         "</div>" +
       "</div>" +
       (togetherText() ? '<div class="together">' + togetherText() + "</div>" : "") +
+      nudgeHtml +
       '<div class="card">' +
         '<div class="chips" id="chips"></div>' +
         '<div class="inline-add"><input id="status-custom" type="text" maxlength="60" placeholder="أو اكتب حاجة تانية…">' +
@@ -513,19 +553,51 @@
         '<div class="row-item"><div class="muted small" style="margin-bottom:6px">سؤال اليوم</div>' +
           '<div class="qtext">' + esc(pick(QUESTIONS)) + "</div>" +
           '<button class="btn ' + (answered ? "btn-soft" : "btn-primary") + ' btn-block" id="go-q">' + (answered ? "شوف الإجابات" : "جاوب") + "</button></div>" +
-        '<div class="row-item"><div class="row between"><span class="muted small">وردي النهاردة</span>' +
-          '<span class="small">' + (wirdDone >= WIRD_TARGET ? "خلصت ✓" : wirdDone + " / " + WIRD_TARGET + " آيات") + "</span></div>" +
-          '<button class="btn btn-soft btn-block" id="go-wird" style="margin-top:8px">' + (wirdDone >= WIRD_TARGET ? "افتح المصحف" : "اقرا ورد النهاردة") + "</button></div>" +
+        '<div class="row-item"><div class="row between"><span class="muted small">صلواتنا</span>' +
+          '<span class="small">أنا ' + arNum(pCount(prMine)) + " / ٥ · " + esc(partnerName) + " " + arNum(pCount(prTheirs)) + " / ٥</span></div>" +
+          '<div id="hp">' + prayerGrid(prMine, true, "mini") + "</div></div>" +
+        '<div class="row-item"><div class="row between"><span class="muted small">وردنا</span>' +
+          '<span class="small">أنا ' + arNum(wirdDone) + " · " + esc(partnerName) + " " + arNum(wirdTheirs) + "</span></div>" +
+          '<button class="btn btn-soft btn-block" id="go-wird" style="margin-top:8px">' + (wirdDone >= WIRD_TARGET ? "خلصت وردك ✓" : "اقرا ورد النهاردة") + "</button></div>" +
         '<div class="row-item"><div class="row between"><span class="muted small">امتنان النهاردة</span>' +
           '<span class="small">' + (grMine ? "كتبته ✓" : '<span class="muted">لسه</span>') + "</span></div>" +
           (grMine ? '<div style="margin-top:6px">' + esc(grMine.text) + "</div>" : '<button class="btn btn-soft btn-block" id="go-gr" style="margin-top:8px">اكتب حاجة بشكر عليها</button>') + "</div>" +
+        '<div class="row-item"><div class="row between"><span class="muted small">عدّاد استغفارنا</span>' +
+          '<span class="small"><span id="hp-cnt-n">' + arNum(cntTotal) + "</span> مرة</span></div>" +
+          '<button class="btn btn-soft btn-block" id="hp-cnt" style="margin-top:8px">+ ١</button></div>' +
       "</div>" +
-      cd +
+      ayahCard + duaCard + cd +
       memHtml +
       '<div class="sec-title">أقرب مواعيد</div>' + datesHtml;
 
     if ($("#go-mem")) $("#go-mem").addEventListener("click", function () { go("album"); });
-    if ($("#go-wird")) $("#go-wird").addEventListener("click", function () { go("quran"); });
+    if ($("#go-wird")) $("#go-wird").addEventListener("click", function () { go("wird"); });
+    if ($("#go-ayah")) $("#go-ayah").addEventListener("click", function () { go("ayah"); });
+    if ($("#nudge-ok")) $("#nudge-ok").addEventListener("click", async function () {
+      var b = $("#nudge-ok"); if (b) b.disabled = true;
+      await sb.from("nudges").update({ seen_at: new Date().toISOString() }).eq("id", nuRow.id);
+      var c = document.querySelector(".nudge-card"); if (c) c.remove();
+      updateBell();
+    });
+    if ($("#hp")) {
+      $$("#hp .pray").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          b.classList.toggle("on");
+          var on = b.classList.contains("on");
+          var mk = b.querySelector(".pmark"); if (mk) mk.textContent = on ? "✓" : "";
+          await togglePrayer(b.getAttribute("data-p"));
+        });
+      });
+    }
+    if ($("#hp-cnt")) $("#hp-cnt").addEventListener("click", async function () {
+      var b = $("#hp-cnt"); b.disabled = true;
+      try {
+        var r = await sb.rpc("bump_counter", { p_kind: "istighfar" });
+        var row = Array.isArray(r.data) ? r.data[0] : r.data;
+        var el = $("#hp-cnt-n"); if (el && row) el.textContent = arNum(row.total);
+      } catch (e) {}
+      b.disabled = false;
+    });
     var chips = $("#chips");
     function paintStatus(expanded) {
       chipRow(chips, PRESETS, function (p) { return S.profile.status_text === p; }, "s", sIco, expanded);
@@ -602,6 +674,10 @@
         tile("🤍", "امتنان", "شكراً على…", "gratitude")
       ] },
       { t: "بينكم", items: [
+        tile("💌", "افتكرتك", "رسالة جاهزة بضغطة", "nudge"),
+        tile("🔔", "ذكرني", "فكّره يصلي أو يقرا", "remind"),
+        tile("🕊️", "دعوتنا", "دعوة كل واحد للتاني", "dua"),
+        tile("📿", "عدّاد استغفارنا", "عدّاد واحد للاتنين", "counter"),
         tile("✅", "قايمة مشتركة", cnt("todo"), "items", "todo"),
         tile("📝", "ملاحظات", (notes.count || 0) ? "فيه " + notes.count + " ملاحظة" : "لسه مفيش ملاحظات", "notes"),
         tile("🧠", "كويز عن بعض", "أسئلة عن بعض", "quiz")
@@ -612,7 +688,10 @@
         tile("💗", "يومنا المهم", S.couple.important_date ? fmtDate(S.couple.important_date) : "حدد التاريخ", "countdown")
       ] },
       { t: "دين", items: [
-        tile("📖", "المصحف و وردي", "١١٤ سورة · ورد يومي", "quran"),
+        tile("📖", "المصحف", "١١٤ سورة · بحث · أجزاء", "quran"),
+        tile("📿", "وردنا", "ورد مشترك · ٥ آيات", "wird"),
+        tile("🕌", "صلواتنا", "٥ صلوات النهاردة", "prayers"),
+        tile("🌤️", "آية اليوم", "آية واحدة للاتنين", "ayah"),
         tile("🤲", "أذكاري", "صباح و مساء و نوم", "adhkar")
       ] },
       { t: "خطط", items: [
@@ -911,6 +990,336 @@
   }
 
 
+  /* ---------- صلواتنا ---------- */
+  var PRAYERS = [
+    { k: "fajr", t: "الفجر" }, { k: "dhuhr", t: "الظهر" }, { k: "asr", t: "العصر" },
+    { k: "maghrib", t: "المغرب" }, { k: "isha", t: "العشاء" }
+  ];
+  function pCount(row) {
+    if (!row) return 0;
+    return PRAYERS.filter(function (p) { return row[p.k]; }).length;
+  }
+  function dayKeyOf(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function streakFrom(set) {
+    var d = new Date(), n = 0;
+    if (!set[dayKeyOf(d)]) d.setDate(d.getDate() - 1);
+    for (var i = 0; i < 400; i++) {
+      if (!set[dayKeyOf(d)]) break;
+      n++; d.setDate(d.getDate() - 1);
+    }
+    return n;
+  }
+  function streakText(n) {
+    if (!n) return "";
+    if (n === 1) return "مستمر يوم";
+    if (n === 2) return "مستمر يومين";
+    if (n <= 10) return "مستمر " + arNum(n) + " أيام";
+    return "مستمر " + arNum(n) + " يوم";
+  }
+  async function prayersData() {
+    var res = await Promise.all([
+      sb.from("prayers").select("*").eq("couple_id", S.couple.id).eq("day", todayKey()),
+      sb.from("prayers").select("user_id,day,fajr,dhuhr,asr,maghrib,isha").eq("couple_id", S.couple.id).order("day", { ascending: false }).limit(200)
+    ]);
+    var rows = (res[0] && res[0].data) || [];
+    var full = {};
+    ((res[1] && res[1].data) || []).forEach(function (r) {
+      if (pCount(r) < 5) return;
+      (full[r.user_id] = full[r.user_id] || {})[String(r.day).slice(0, 10)] = 1;
+    });
+    return {
+      mine: rows.filter(function (x) { return x.user_id === S.user.id; })[0] || null,
+      theirs: rows.filter(function (x) { return x.user_id !== S.user.id; })[0] || null,
+      meStreak: streakFrom(full[S.user.id] || {}),
+      themStreak: S.partner ? streakFrom(full[S.partner.id] || {}) : 0
+    };
+  }
+  function prayerGrid(row, mine, cls) {
+    return '<div class="pgrid' + (cls ? " " + cls : "") + '">' + PRAYERS.map(function (p) {
+      var on = !!(row && row[p.k]);
+      return '<button class="pray' + (on ? " on" : "") + '" data-p="' + p.k + '"' + (mine ? "" : " disabled") + ">" +
+        '<span class="pmark">' + (on ? "✓" : "") + '</span><span class="pt">' + p.t + "</span></button>";
+    }).join("") + "</div>";
+  }
+  async function togglePrayer(key) {
+    try {
+      var g = await sb.from("prayers").select("*").eq("user_id", S.user.id).eq("day", todayKey()).maybeSingle();
+      var cur = g.data || {};
+      var row = { user_id: S.user.id, couple_id: S.couple.id, day: todayKey(), updated_at: new Date().toISOString() };
+      row[key] = !cur[key];
+      var up = await sb.from("prayers").upsert(row, { onConflict: "user_id,day" });
+      if (up.error) { toast("مش اتحفظ"); return false; }
+      return true;
+    } catch (e) { toast("مش اتحفظ"); return false; }
+  }
+  async function renderPrayers() {
+    var d = await prayersData();
+    var pname = (S.partner && S.partner.display_name) || "شريكك";
+    var me = {};
+    PRAYERS.forEach(function (p) { me[p.k] = !!(d.mine && d.mine[p.k]); });
+    function countText() { return arNum(pCount(me)) + " / ٥"; }
+    $("#page").innerHTML =
+      '<div class="card"><div class="row between"><div class="tt" style="font-weight:600">أنا</div>' +
+        '<div class="small"><span id="pme-n">' + countText() + "</span>" +
+        (d.meStreak ? ' <span class="muted">· ' + streakText(d.meStreak) + "</span>" : "") + "</div></div>" +
+        '<div id="pme">' + prayerGrid(me, true) + "</div></div>" +
+      '<div class="card"><div class="row between"><div class="tt" style="font-weight:600">' + esc(pname) + "</div>" +
+        '<div class="small">' + arNum(pCount(d.theirs)) + " / ٥" +
+        (d.themStreak ? ' <span class="muted">· ' + streakText(d.themStreak) + "</span>" : "") + "</div></div>" +
+        prayerGrid(d.theirs, false) + "</div>" +
+      '<div class="card"><div class="muted small">بضغطة على كل صلاة صليتها النهاردة، وكل واحد بيشوف صلوات التاني من غير كلام. مفيش تعليق ولا تقييم، ولو غلطت اضغط تاني تتشال.</div></div>';
+    $$("#pme .pray").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        var k = b.getAttribute("data-p");
+        me[k] = !me[k];
+        b.classList.toggle("on", me[k]);
+        var mk = b.querySelector(".pmark"); if (mk) mk.textContent = me[k] ? "✓" : "";
+        var n = $("#pme-n"); if (n) n.textContent = countText();
+        var ok = await togglePrayer(k);
+        if (!ok) {
+          me[k] = !me[k];
+          b.classList.toggle("on", me[k]);
+          if (mk) mk.textContent = me[k] ? "✓" : "";
+          var n2 = $("#pme-n"); if (n2) n2.textContent = countText();
+        }
+      });
+    });
+  }
+
+  /* ---------- افتكرتك / ذكرني ---------- */
+  var MEMOS = ["افتكرتك 🤍", "وحشتني", "بتوحشني", "بحبك", "ربنا يخليك ليا", "عايز أطمن عليك", "فاكر أيامنا", "يلا نتكلم شوية", "نفسي أشوفك"];
+  var REMINDS = [
+    { k: "pray", t: "فكّره يصلي", ico: "🤲", label: "ذكرك تصلي 🤲" },
+    { k: "wird", t: "فكّره يقرا ورده", ico: "📿", label: "ذكرك تقرا وردك 📿" }
+  ];
+  var lastNudge = 0;
+  async function sendNudge(kind, label) {
+    if (!S.partner) { toast("لسه مفيش شريك"); return false; }
+    if (Date.now() - lastNudge < 40000) { toast("استنى شوية قبل ما تبعت تاني"); return false; }
+    try {
+      var r = await sb.from("nudges").insert({ couple_id: S.couple.id, from_user: S.user.id, to_user: S.partner.id, kind: kind, label: label });
+      if (r.error) { toast("مش اتبعتت"); return false; }
+      lastNudge = Date.now();
+      toast("وصلت ✓");
+      return true;
+    } catch (e) { toast("مش اتبعتت"); return false; }
+  }
+  async function renderNudge() {
+    var pname = (S.partner && S.partner.display_name) || "شريكك";
+    $("#page").innerHTML =
+      '<div class="card"><div class="muted small">اختار حاجة جاهزة تبعتها لـ' + esc(pname) + ' بضغطة، من غير أي كتابة. هتشوفها كارت جوه التطبيق.</div></div>' +
+      '<div class="grid">' + MEMOS.map(function (m, i) {
+        return '<button class="tile memo" data-m="' + i + '"><div class="ico">💌</div><div class="tt">' + esc(m) + "</div></button>";
+      }).join("") + "</div>";
+    $$("#page .memo").forEach(function (b) {
+      b.addEventListener("click", function () { sendNudge("remember", MEMOS[Number(b.getAttribute("data-m"))]); });
+    });
+  }
+  async function renderRemind() {
+    var pname = (S.partner && S.partner.display_name) || "شريكك";
+    var r = await sb.from("nudges").select("id,kind,label,created_at,from_user,to_user").eq("couple_id", S.couple.id).order("created_at", { ascending: false }).limit(8);
+    var rows = (r.data || []).filter(function (x) { return x.kind !== "remember"; });
+    $("#page").innerHTML =
+      '<div class="card"><div class="muted small">تنبيه لطيف لـ' + esc(pname) + ' من غير كلام. بيظهرله جوه التطبيق و على الرئيسية، ومفيش إشعارات على الموبايل.</div>' +
+        REMINDS.map(function (m, i) {
+          return '<button class="btn btn-soft btn-block remind" data-r="' + i + '" style="margin-top:10px;text-align:start">' + m.ico + " " + esc(m.t) + "</button>";
+        }).join("") + "</div>" +
+      '<div class="sec-title">آخر التنبيهات</div>' +
+      (rows.length ? '<div class="list">' + rows.map(function (x) {
+        var mine = x.from_user === S.user.id;
+        return '<div class="li"><div class="txt"><div class="tt">' + esc(x.label) + "</div>" +
+          '<div class="ts">' + (mine ? "بعتها لـ" + esc(pname) : "من " + esc(pname)) + " · " + esc(relTime(x.created_at)) + "</div></div></div>";
+      }).join("") + "</div>" : '<div class="card empty">لسه مفيش تنبيهات</div>');
+    $$("#page .remind").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var m = REMINDS[Number(b.getAttribute("data-r"))];
+        sendNudge(m.k, m.label).then(function (ok) { if (ok) renderRemind(); });
+      });
+    });
+  }
+
+  /* ---------- عدّاد استغفارنا ---------- */
+  async function counterRow() {
+    var r = await sb.from("counters").select("total,today_day,today_count").eq("couple_id", S.couple.id).eq("kind", "istighfar").maybeSingle();
+    var d = r.data || { total: 0, today_count: 0, today_day: null };
+    var today = (String(d.today_day || "").slice(0, 10) === todayKey()) ? d.today_count : 0;
+    return { total: d.total || 0, today: today };
+  }
+  async function renderCounter() {
+    var c = await counterRow();
+    $("#page").innerHTML =
+      '<div class="card center cnt-card">' +
+        '<div class="cnt-num" id="cnt-n">' + arNum(c.total) + "</div>" +
+        '<div class="muted small">مرة · عدّاد واحد للاتنين</div>' +
+        '<div class="muted small" style="margin-top:4px">النهاردة: <span id="cnt-t">' + arNum(c.today) + "</span></div>" +
+        '<button class="btn btn-primary btn-block" id="cnt-add" style="margin-top:16px">+ ١</button>' +
+      "</div>" +
+      '<div class="card"><div class="muted small">كل واحد بيزوّد من عنده، والرقم اللي بتشوفوه واحد. بيتصفّر «النهاردة» كل يوم، والإجمالي بيفضل.</div></div>';
+    var t = c.today;
+    $("#cnt-add").addEventListener("click", async function () {
+      var b = $("#cnt-add"); if (b) b.disabled = true;
+      try {
+        var r = await sb.rpc("bump_counter", { p_kind: "istighfar" });
+        if (r.error || !r.data) { toast("مش اتحفظ"); if (b) b.disabled = false; return; }
+        var row = Array.isArray(r.data) ? r.data[0] : r.data;
+        var n = $("#cnt-n"); if (n) n.textContent = arNum(row.total);
+        t = (String(row.today_day || "").slice(0, 10) === todayKey()) ? row.today_count : 1;
+        var tt = $("#cnt-t"); if (tt) tt.textContent = arNum(t);
+      } catch (e) { toast("مش اتحفظ"); }
+      if (b) b.disabled = false;
+    });
+  }
+
+  /* ---------- آية اليوم ---------- */
+  async function ayahOfDay() {
+    var idx = await qIndex();
+    var total = 0, cum = [];
+    idx.surahs.forEach(function (s) { cum.push(total); total += s.ayahs; });
+    var g = ((dayIndex() * 17 + 41) % total + total) % total;
+    var sn = 1;
+    for (var i = 0; i < cum.length; i++) { if (g >= cum[i]) sn = i + 1; else break; }
+    var a = g - cum[sn - 1] + 1;
+    var su = await qSurah(sn);
+    var t = (su && su.ayahs[a - 1]) ? su.ayahs[a - 1].t : "";
+    return { s: sn, a: a, t: t, name: idx.surahs[sn - 1].name };
+  }
+  async function renderAyah() {
+    var av = await ayahOfDay();
+    $("#page").innerHTML =
+      '<div class="card"><div class="muted small">آية اليوم — واحدة للاتنين</div>' +
+        '<div class="ayah-day-t" style="margin-top:10px">' + esc(av.t) + "</div>" +
+        '<div class="muted small" style="margin-top:12px">سورة ' + esc(av.name) + " · آية " + arNum(av.a) + "</div>" +
+        '<button class="btn btn-soft btn-block" id="go-s" style="margin-top:12px">افتحها في المصحف</button></div>' +
+      '<div class="tiny">النص من api.alquran.cloud (المصحف العثماني) — ٦٢٣٦ آية، بتتغير كل يوم.</div>';
+    $("#go-s").addEventListener("click", function () { S.jumpTo = av.a; go("surah", String(av.s)); });
+  }
+
+  /* ---------- دعوتنا ---------- */
+  async function renderDua() {
+    var r = await sb.from("duas").select("user_id,text,updated_at").eq("couple_id", S.couple.id);
+    var rows = r.data || [];
+    var mine = rows.filter(function (x) { return x.user_id === S.user.id; })[0];
+    var theirs = rows.filter(function (x) { return x.user_id !== S.user.id; })[0];
+    var pname = (S.partner && S.partner.display_name) || "شريكك";
+    $("#page").innerHTML =
+      '<div class="card"><div class="muted small">دعوتك لـ' + esc(pname) + "</div>" +
+        '<textarea id="dua-in" rows="4" placeholder="اكتب دعوة من قلبك…">' + esc(mine ? mine.text : "") + "</textarea>" +
+        '<button class="btn btn-primary btn-block" id="dua-save" style="margin-top:10px">حفظ الدعوة</button></div>' +
+      '<div class="card"><div class="muted small">دعوة ' + esc(pname) + " ليك</div>" +
+        (theirs && theirs.text ? '<div class="dua-text">' + esc(theirs.text) + "</div>" : '<div class="muted" style="margin-top:8px">لسه مفيش دعوة</div>') +
+        (theirs && theirs.updated_at ? '<div class="tiny" style="padding:10px 0 0">' + esc(relTime(theirs.updated_at)) + "</div>" : "") +
+      "</div>";
+    $("#dua-save").addEventListener("click", async function () {
+      var t = ($("#dua-in").value || "").trim();
+      if (!t) return toast("اكتب الدعوة الأول");
+      var up = await sb.from("duas").upsert({ couple_id: S.couple.id, user_id: S.user.id, text: t, updated_at: new Date().toISOString() }, { onConflict: "couple_id,user_id" });
+      if (up.error) return toast("مش اتحفظت");
+      toast("اتحفظت ✓");
+      renderDua();
+    });
+  }
+
+  /* ---------- وردنا المشترك ---------- */
+  async function wirdSharedRow() {
+    try {
+      var r = await sb.from("wird_shared").select("*").eq("couple_id", S.couple.id).maybeSingle();
+      return r.data || null;
+    } catch (e) { return null; }
+  }
+  async function wirdBoth() {
+    try {
+      var r = await sb.from("wird").select("user_id,ayahs").eq("couple_id", S.couple.id).eq("day", todayKey());
+      var rows = r.data || [];
+      var m = rows.filter(function (x) { return x.user_id === S.user.id; })[0];
+      var t = rows.filter(function (x) { return x.user_id !== S.user.id; })[0];
+      return { mine: (m && m.ayahs) || 0, theirs: (t && t.ayahs) || 0 };
+    } catch (e) { return { mine: 0, theirs: 0 }; }
+  }
+  async function wirdStart() {
+    var sh = await wirdSharedRow();
+    if (sh) return sh;
+    var base = { couple_id: S.couple.id, surah: 1, ayah: 1, target: 5, updated_by: S.user.id, updated_at: new Date().toISOString() };
+    try {
+      var ins = await sb.from("wird_shared").insert(base).select().maybeSingle();
+      return (ins && ins.data) || base;
+    } catch (e) { return base; }
+  }
+  function advanceAyahs(idx, surah, ayah, n) {
+    var s = surah, a = ayah;
+    for (var i = 0; i < n; i++) {
+      if (a + 1 > idx.surahs[s - 1].ayahs) {
+        if (s >= 114) return { surah: 114, ayah: idx.surahs[113].ayahs };
+        s++; a = 1;
+      } else a++;
+    }
+    return { surah: s, ayah: a };
+  }
+  function collectAyahs(idx, surah, ayah, n) {
+    var out = [], s = surah, a = ayah;
+    for (var i = 0; i < n; i++) {
+      out.push({ s: s, a: a });
+      if (a + 1 > idx.surahs[s - 1].ayahs) { if (s < 114) { s++; a = 1; } } else a++;
+    }
+    return out;
+  }
+
+  /* ---------- إشعارات ---------- */
+  async function notifItems() {
+    var pname = (S.partner && S.partner.display_name) || "شريكك";
+    var out = [];
+    try {
+      var res = await Promise.all([
+        sb.from("nudges").select("id,kind,label,created_at").eq("to_user", S.user.id).order("created_at", { ascending: false }).limit(30),
+        sb.from("duas").select("user_id,text,updated_at").eq("couple_id", S.couple.id),
+        sb.from("prayers").select("user_id,fajr,dhuhr,asr,maghrib,isha,updated_at").eq("couple_id", S.couple.id).eq("day", todayKey()),
+        sb.from("wird").select("user_id,ayahs,updated_at").eq("couple_id", S.couple.id).eq("day", todayKey())
+      ]);
+      ((res[0] && res[0].data) || []).forEach(function (n) {
+        out.push({ ts: n.created_at, ico: n.kind === "remember" ? "💌" : "🔔", t: n.label, s: "من " + pname });
+      });
+      var du = ((res[1] && res[1].data) || []).filter(function (x) { return x.user_id !== S.user.id && x.text; })[0];
+      if (du) out.push({ ts: du.updated_at, ico: "🕊️", t: "دعوة من " + pname, s: du.text.length > 60 ? du.text.slice(0, 60) + "…" : du.text });
+      var pr = ((res[2] && res[2].data) || []).filter(function (x) { return x.user_id !== S.user.id; })[0];
+      if (pr && pCount(pr) > 0 && pr.updated_at) out.push({ ts: pr.updated_at, ico: "🕌", t: pname + " علّم صلواته النهاردة", s: arNum(pCount(pr)) + " من ٥" });
+      var wd = ((res[3] && res[3].data) || []).filter(function (x) { return x.user_id !== S.user.id; })[0];
+      if (wd && wd.ayahs > 0 && wd.updated_at) out.push({ ts: wd.updated_at, ico: "📿", t: pname + " قرا من وردنا", s: arNum(wd.ayahs) + " آيات النهاردة" });
+    } catch (e) {}
+    out.sort(function (a, b) { return new Date(b.ts).getTime() - new Date(a.ts).getTime(); });
+    return out;
+  }
+  function notifWatermark() {
+    try { return S.profile && S.profile.notif_seen_at ? new Date(S.profile.notif_seen_at).getTime() : 0; } catch (e) { return 0; }
+  }
+  async function updateBell() {
+    if (!S.couple || !S.partner) return;
+    var wm = notifWatermark();
+    var items = await notifItems();
+    var n = items.filter(function (x) { return new Date(x.ts).getTime() > wm; }).length;
+    var d = $("#bell-dot");
+    if (!d) return;
+    if (n > 0) { d.textContent = n > 9 ? "+٩" : arNum(n); d.hidden = false; }
+    else d.hidden = true;
+  }
+  async function renderNotifs() {
+    var wm = notifWatermark();
+    var items = await notifItems();
+    var body = items.length
+      ? '<div class="list">' + items.map(function (x) {
+          var fresh = new Date(x.ts).getTime() > wm;
+          return '<div class="li nf' + (fresh ? " fresh" : "") + '"><div class="nf-ico">' + x.ico + '</div><div class="txt">' +
+            '<div class="tt">' + esc(x.t) + "</div>" +
+            '<div class="ts">' + esc(x.s) + " · " + esc(relTime(x.ts)) + "</div></div></div>";
+        }).join("") + "</div>"
+      : '<div class="card empty">مفيش إشعارات لسه</div>';
+    $("#page").innerHTML = body +
+      '<div class="tiny">إشعارات من شريكك: افتكرتك، تنبيه، دعوة، صلاة، أو ورد. العدّاد بيصفّر أول ما تفتح الصفحة.</div>';
+    var now = new Date().toISOString();
+    try { await sb.from("nudges").update({ seen_at: now }).eq("to_user", S.user.id).is("seen_at", null); } catch (e) {}
+    try { await sb.from("profiles").update({ notif_seen_at: now }).eq("id", S.user.id); } catch (e) {}
+    if (S.profile) S.profile.notif_seen_at = now;
+    var d = $("#bell-dot"); if (d) d.hidden = true;
+  }
+
   /* ---------- Quran + daily wird ---------- */
   var WIRD_TARGET = 5;
   var QIDX = null, QSUR = {}, QSEARCH = null, ADH = null;
@@ -970,16 +1379,16 @@
   }
   async function wirdAdd(count, surah, ayah) {
     var cur = await wirdToday();
-    var up = await sb.from("wird").upsert({ user_id: S.user.id, couple_id: S.couple.id, day: todayKey(), ayahs: cur + count, surah: surah, ayah: ayah }, { onConflict: "user_id,day" });
+    var up = await sb.from("wird").upsert({ user_id: S.user.id, couple_id: S.couple.id, day: todayKey(), ayahs: cur + count, surah: surah, ayah: ayah, updated_at: new Date().toISOString() }, { onConflict: "user_id,day" });
     if (up.error) { toast("مش اتحفظ: " + up.error.message); return false; }
     await sb.from("wird_state").upsert({ user_id: S.user.id, couple_id: S.couple.id, surah: surah, ayah: ayah, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
     return true;
   }
 
-  async function renderQuran() {
+  async function renderQuran(startTab) {
     var idx = await qIndex();
     var st = await wirdState(), done = await wirdToday(), streak = await wirdStreak();
-    var tab = "sura";
+    var tab = (startTab === "wird") ? "wird" : "sura";
     var names = idx.surahs.map(function (s) { return { n: s.n, name: s.name, norm: normAr(s.name) + " " + normAr(s.en || "") }; });
 
     function suraList(q) {
@@ -1006,20 +1415,86 @@
           '<span class="qnum">' + arNum(j.n) + "</span></div>";
       }).join("") + "</div>";
     }
-    function wirdPanel() {
-      var pct = Math.min(100, Math.round((done / WIRD_TARGET) * 100));
-      return '<div class="card"><div class="row between"><div class="tt" style="font-weight:600">ورد النهاردة</div>' +
-        '<div class="small">' + arNum(done) + " / " + arNum(WIRD_TARGET) + " آيات</div></div>" +
-        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="muted small" style="margin-top:10px">وقفت عند: ' + esc(idx.surahs[st.surah - 1].name) + " · آية " + arNum(st.ayah) + "</div>" +
-        (streak ? '<div class="muted small">مستمر ' + arNum(streak) + " يوم</div>" : "") +
-        '<button class="btn btn-primary btn-block" id="w-continue">كمّل من حيث وقفت</button>' +
-        '<button class="btn btn-soft btn-block" id="w-from1">ابدأ من الأول</button></div>' +
-        '<div class="card"><div class="muted small">الورد اليومي ' + arNum(WIRD_TARGET) + ' آيات. كل ما تقرا، اضغط «احفظ وردي» جوه السورة والنص هيعدّ لوحده، والمرة الجاية هتفتح على نفس المكان.</div></div>';
+    async function wirdPanelHtml() {
+      var sh = await wirdSharedRow();
+      var prog = await wirdBoth();
+      var pname = (S.partner && S.partner.display_name) || "شريكك";
+      if (!sh) {
+        return '<div class="card"><div class="tt" style="font-weight:600">وردنا</div>' +
+          '<div class="muted small" style="margin-top:6px">ورد واحد للاتنين: ٥ آيات كل يوم من نفس المكان، وكل واحد بيشوف التاني وقف عند فين.</div>' +
+          '<button class="btn btn-primary btn-block" id="ws-start" style="margin-top:12px">ابدأ وردنا من الفاتحة</button></div>';
+      }
+      var target = sh.target || WIRD_TARGET;
+      var list = collectAyahs(idx, sh.surah, sh.ayah, target);
+      var need = {};
+      list.forEach(function (x) { need[x.s] = 1; });
+      var loaded = {};
+      await Promise.all(Object.keys(need).map(async function (sn) {
+        try { loaded[sn] = await qSurah(Number(sn)); } catch (e) { loaded[sn] = null; }
+      }));
+      var pctM = Math.min(100, Math.round((prog.mine / target) * 100));
+      var pctT = Math.min(100, Math.round((prog.theirs / target) * 100));
+      var last = list[list.length - 1];
+      var ayahHtml = "", curS = 0;
+      list.forEach(function (x) {
+        if (x.s !== curS) { curS = x.s; ayahHtml += '<div class="qsec">سورة ' + esc(idx.surahs[x.s - 1].name) + "</div>"; }
+        var su = loaded[x.s];
+        var t = (su && su.ayahs[x.a - 1]) ? su.ayahs[x.a - 1].t : "";
+        ayahHtml += '<p class="ayah">' + esc(t) + ' <span class="an">' + arNum(x.a) + "</span></p>";
+      });
+      var bothDone = prog.mine >= target && prog.theirs >= target;
+      return '<div class="card"><div class="row between"><div class="tt" style="font-weight:600">وردنا المشترك</div>' +
+          '<div class="small">' + arNum(target) + " آيات</div></div>" +
+        '<div class="muted small" style="margin-top:6px">من سورة ' + esc(idx.surahs[sh.surah - 1].name) + " · آية " + arNum(sh.ayah) + " لآية " + arNum(last.a) + "</div></div>" +
+      '<div class="card"><div class="row between"><span class="small">أنا</span><span class="small">' + arNum(prog.mine) + " / " + arNum(target) + (prog.mine >= target ? " ✓" : "") + "</span></div>" +
+        '<div class="bar"><i style="width:' + pctM + '%"></i></div>' +
+        '<div class="row between" style="margin-top:14px"><span class="small">' + esc(pname) + '</span><span class="small">' + arNum(prog.theirs) + " / " + arNum(target) + (prog.theirs >= target ? " ✓" : "") + "</span></div>" +
+        '<div class="bar"><i style="width:' + pctT + '%"></i></div></div>' +
+      '<div class="card qinline">' + ayahHtml + "</div>" +
+      (prog.mine < target
+        ? '<button class="btn btn-primary btn-block" id="ws-done">خلصت وردي ✓</button>'
+        : (bothDone
+            ? '<button class="btn btn-primary btn-block" id="ws-next">الورد الجاي</button>'
+            : '<div class="card"><div class="muted small">خلصت وردك النهاردة ✓</div></div>')) +
+      '<button class="btn btn-soft btn-block" id="ws-open" style="margin-top:10px">افتحه في المصحف</button>' +
+      '<div class="tiny">النص من api.alquran.cloud (المصحف العثماني).</div>';
+    }
+    function bindWird() {
+      var s0 = $("#ws-start");
+      if (s0) s0.addEventListener("click", async function () { s0.disabled = true; await wirdStart(); paint(); });
+      var dn = $("#ws-done");
+      if (dn) dn.addEventListener("click", async function () {
+        dn.disabled = true;
+        var sh = await wirdSharedRow(); if (!sh) return;
+        var target = sh.target || WIRD_TARGET;
+        var prog = await wirdBoth();
+        var add = Math.max(0, target - prog.mine);
+        var ok = add ? await wirdAdd(add, sh.surah, sh.ayah) : true;
+        if (!ok) { dn.disabled = false; return; }
+        toast("اتحفظ وردك ✓");
+        paint();
+      });
+      var op = $("#ws-open");
+      if (op) op.addEventListener("click", async function () {
+        var sh = await wirdSharedRow();
+        S.jumpTo = sh ? sh.ayah : 1;
+        go("surah", String(sh ? sh.surah : 1));
+      });
+      var nx = $("#ws-next");
+      if (nx) nx.addEventListener("click", async function () {
+        nx.disabled = true;
+        var sh = await wirdSharedRow(); if (!sh) return;
+        var target = sh.target || WIRD_TARGET;
+        var nxt = advanceAyahs(idx, sh.surah, sh.ayah, target);
+        var up = await sb.from("wird_shared").update({ surah: nxt.surah, ayah: nxt.ayah, updated_at: new Date().toISOString(), updated_by: S.user.id }).eq("couple_id", S.couple.id);
+        if (up.error) { toast("مش اتحفظ"); nx.disabled = false; return; }
+        toast("الورد الجاي جاهز");
+        paint();
+      });
     }
     function paint() {
       var body = tab === "sura" ? '<div class="card tight"><input id="qsearch" type="text" placeholder="دوّر على سورة أو آية…"></div><div id="qlist">' + suraList("") + "</div><div id=\"qtext\"></div>"
-        : tab === "juz" ? juzList() : wirdPanel();
+        : tab === "juz" ? juzList() : '<div id="wbox"></div>';
       $("#qbody").innerHTML = body;
       if (tab === "sura") {
         var si = $("#qsearch");
@@ -1065,8 +1540,16 @@
         bindRows();
       }
       if (tab === "wird") {
-        $("#w-continue").addEventListener("click", function () { go("surah", String(st.surah)); });
-        $("#w-from1").addEventListener("click", function () { go("surah", "1"); });
+        var wb = $("#wbox");
+        if (wb) {
+          wb.innerHTML = '<div class="card tight"><div class="muted small">بنجهّز وردنا…</div></div>';
+          wirdPanelHtml().then(function (h) {
+            var box = $("#wbox");
+            if (!box) return;
+            box.innerHTML = h;
+            bindWird();
+          });
+        }
       }
     }
     function bindRows() {
@@ -1082,9 +1565,9 @@
     }
     $("#page").innerHTML =
       '<div class="qtabs">' +
-        '<button class="qtab on" data-qt="sura">السور</button>' +
-        '<button class="qtab" data-qt="juz">الأجزاء</button>' +
-        '<button class="qtab" data-qt="wird">وردي</button>' +
+        '<button class="qtab' + (tab === "sura" ? " on" : "") + '" data-qt="sura">السور</button>' +
+        '<button class="qtab' + (tab === "juz" ? " on" : "") + '" data-qt="juz">الأجزاء</button>' +
+        '<button class="qtab' + (tab === "wird" ? " on" : "") + '" data-qt="wird">وردنا</button>' +
       "</div>" +
       '<div id="qbody"></div>' +
       '<div class="tiny">نص القرآن من api.alquran.cloud (رواية حفص، المصحف العثماني) — ١١٤ سورة، ٦٢٣٦ آية.</div>';
