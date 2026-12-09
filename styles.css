@@ -533,3 +533,7 @@ input[type=date]:focus,input[type=number]:focus,textarea:focus{
 .hgames summary .hs{margin-inline-start:auto;text-align:left}
 .wword{font-size:26px;font-weight:700;color:var(--accent);text-align:center;margin:14px 0 16px;line-height:1.6}
 .wopt{font-size:13px;line-height:2}
+/* ===== v68: hub fits one screen ===== */
+.hsec{margin:7px 10px 3px}
+.hrow{min-height:35px;padding:4px 12px}
+.hgames summary{min-height:35px}
