@@ -344,7 +344,7 @@
       countdown: "يومنا المهم", quiz: "كويز عن بعض",
       quran: "المصحف", surah: "المصحف", adhkar: "أذكاري", prayers: "صلواتنا", wird: "وردنا",
       nudge: "افتكرتك", remind: "ذكرني", counter: "عدّاد استغفارنا", ayah: "آية اليوم",
-      dua: "دعوتنا", notifs: "الإشعارات"
+      dua: "دعوتنا", notifs: "الإشعارات", piggy: "حصالة"
     };
     $("#appbar-title").textContent = kind ? KINDS[kind].t : (titles[name] || "بينا");
     $("#back-btn").hidden = (name === "home" || name === "hub" || name === "me");
@@ -401,6 +401,7 @@
     if (n === "ayah") return renderAyah();
     if (n === "dua") return renderDua();
     if (n === "notifs") return renderNotifs();
+    if (n === "piggy") return renderPiggy();
     if (k) return renderItems(k);
   }
 
@@ -698,6 +699,7 @@
         tile("⏰", "مواعيد وتذكيرات", cnt("dates"), "items", "dates"),
         tile("🎯", "أهدافنا", cnt("goals"), "items", "goals"),
         tile("🌱", "حاجات عايزين نعملها", cnt("wish"), "items", "wish"),
+        tile("🏠", "حصالة", "هدفنا و اللي حوشناه", "piggy"),
         tile("🎬", "أفلام ومسلسلات", cnt("watch"), "items", "watch"),
         tile("🗓️", "خطة الأسبوع", cnt("week"), "items", "week")
       ] }
@@ -1265,6 +1267,75 @@
       if (a + 1 > idx.surahs[s - 1].ayahs) { if (s < 114) { s++; a = 1; } } else a++;
     }
     return out;
+  }
+
+  /* ---------- حصالة ---------- */
+  function money(n) {
+    try { return Number(n).toLocaleString("ar-EG", { maximumFractionDigits: 0 }) + " جنيه"; } catch (e) { return n + " جنيه"; }
+  }
+  async function piggyData() {
+    var res = await Promise.all([
+      sb.from("piggy_entries").select("id,user_id,amount,created_at").eq("couple_id", S.couple.id).order("created_at", { ascending: false }).limit(40),
+      sb.from("piggy_goal").select("target").eq("couple_id", S.couple.id).maybeSingle()
+    ]);
+    var rows = (res[0] && res[0].data) || [];
+    var total = rows.reduce(function (a, x) { return a + Number(x.amount || 0); }, 0);
+    var target = Number(((res[1] && res[1].data) || {}).target || 50000);
+    return { rows: rows, total: total, target: target };
+  }
+  async function renderPiggy() {
+    var d = await piggyData();
+    var pname = (S.partner && S.partner.display_name) || "شريكك";
+    var pct = d.target > 0 ? Math.min(100, Math.round((d.total / d.target) * 100)) : 0;
+    var left = Math.max(0, d.target - d.total);
+    var log = d.rows.map(function (x) {
+      var mine = x.user_id === S.user.id;
+      return '<div class="li"><div class="txt"><div class="tt">' + (mine ? "أنا" : esc(pname)) + " · " + money(x.amount) + "</div>" +
+        '<div class="ts">' + esc(relTime(x.created_at)) + "</div></div></div>";
+    }).join("");
+    $("#page").innerHTML =
+      '<div class="card piggy-hero center">' +
+        '<div class="muted small">حوشنا لحد دلوقتي</div>' +
+        '<div class="piggy-num">' + money(d.total) + "</div>" +
+        '<div class="bar" style="margin-top:14px"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="row between" style="margin-top:8px"><span class="muted small">' + arNum(pct) + "٪ من الهدف</span>" +
+          '<span class="muted small">' + (left > 0 ? "فاضل " + money(left) : "وصلنا الهدف 🤍") + "</span></div>" +
+      "</div>" +
+      '<div class="card"><div class="muted small">ضيف اللي حوشته</div>' +
+        '<div class="chips" id="pg-chips">' + [100, 250, 500, 1000].map(function (v) {
+          return '<button class="chip" data-v="' + v + '">' + arNum(v) + "</button>";
+        }).join("") + "</div>" +
+        '<div class="inline-add" style="margin-top:10px"><input id="pg-in" type="number" inputmode="numeric" min="1" placeholder="مبلغ تاني…">' +
+        '<button class="btn btn-primary btn-sm" id="pg-add">ضيف</button></div></div>' +
+      '<div class="card"><div class="row between"><span class="muted small">هدفنا</span>' +
+        '<span class="small">' + money(d.target) + "</span></div>" +
+        '<div class="inline-add" style="margin-top:10px"><input id="pg-goal-in" type="number" inputmode="numeric" min="1" placeholder="غيّر الهدف…">' +
+        '<button class="btn btn-soft btn-sm" id="pg-goal-save">حفظ</button></div></div>' +
+      (d.rows.length
+        ? '<div class="sec-title">سجل الحصالة</div><div class="list">' + log + "</div>"
+        : '<div class="card empty">لسه محوشناش حاجة — أول مبلغ بيبدأ الحكاية</div>') +
+      '<div class="tiny">تتبع بس — مفيش فلوس بتتحول ولا دفع حقيقي.</div>';
+    function addAmount(v) {
+      var n = Math.round(Number(v));
+      if (!n || n <= 0) return toast("اكتب مبلغ أكبر من صفر");
+      sb.from("piggy_entries").insert({ couple_id: S.couple.id, user_id: S.user.id, amount: n }).then(function (r) {
+        if (r.error) return toast("مش اتحفظ");
+        toast("اتحفظ ✓");
+        renderPiggy();
+      });
+    }
+    $$("#pg-chips .chip").forEach(function (b) {
+      b.addEventListener("click", function () { addAmount(b.getAttribute("data-v")); });
+    });
+    $("#pg-add").addEventListener("click", function () { addAmount($("#pg-in").value); });
+    $("#pg-goal-save").addEventListener("click", async function () {
+      var v = Math.round(Number($("#pg-goal-in").value));
+      if (!v || v <= 0) return toast("اكتب هدف أكبر من صفر");
+      var up = await sb.from("piggy_goal").upsert({ couple_id: S.couple.id, target: v, updated_at: new Date().toISOString() }, { onConflict: "couple_id" });
+      if (up.error) return toast("مش اتحفظ");
+      toast("الهدف اتحدث ✓");
+      renderPiggy();
+    });
   }
 
   /* ---------- إشعارات ---------- */
