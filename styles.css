@@ -182,3 +182,5 @@ textarea{resize:vertical;min-height:70px}
 @media(min-width:620px){
   #appbar{max-width:600px;margin:0 auto}
 }
+
+[hidden]{display:none !important}
