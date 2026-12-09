@@ -1,4 +1,4 @@
-const CACHE = "bina-v70";
+const CACHE = "bina-v71";
 const ASSETS = ["./", "./index.html", "./styles.css?v=10", "./app.js?v=10", "./config.js", "./manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -16,6 +16,6 @@ self.addEventListener("fetch", (e) => {
       const copy = res.clone();
       caches.open(CACHE).then((c) => c.put(req, copy));
       return res;
-    }).catch(() => caches.match("./index.html")))
+    }).catch(() => (req.mode === "navigate" ? caches.match("./index.html") : Response.error())))
   );
 });
