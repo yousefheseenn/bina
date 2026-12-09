@@ -92,6 +92,7 @@
     if (/code_generation_failed/i.test(m)) return "مش قادر أعمل كود دلوقتي، جرب تاني.";
     if (/fetch|network|failed to fetch/i.test(m)) return "مش قادر أوصل للسيرفر، اتأكد من النت.";
     if (/signup_no_session/i.test(m)) return "الحساب اتعمل بس محتاج تأكيد ايميل.";
+    if (/column|violates|constraint|syntax|permission denied|row-level security/i.test(m)) return "حصلت مشكلة عند السيرفر، جرب تاني.";
     return m || "حصلت مشكلة، حاول تاني.";
   }
 
