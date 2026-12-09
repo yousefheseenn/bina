@@ -562,6 +562,15 @@
     mgPaint();
     setTimeout(function () { MG.open = []; MG.lock = false; mgPaint(); }, 700);
   }
+  async function memBest() {
+    var r = await sb.from("game_scores").select("user_id,moves").eq("couple_id", S.couple.id).eq("game", "memory").not("moves", "is", null).limit(300);
+    var rows = r.data || [];
+    function best(uid) {
+      var v = rows.filter(function (x) { return x.user_id === uid && x.moves; }).map(function (x) { return x.moves; });
+      return v.length ? Math.min.apply(null, v) : null;
+    }
+    return { me: best(S.user.id), them: best(S.partner ? S.partner.id : "") };
+  }
   async function renderMemoryGame() {
     var pg = $("#page");
     if (MG.day !== dayIndex()) { MG = { day: dayIndex(), pairs: null, cards: null, open: [], moves: 0, t0: 0, done: false, lock: false, solved: {} }; }
@@ -580,10 +589,15 @@
     var theirs = rows.find(function (x) { return x.user_id !== S.user.id; });
     if (MG.done) {
       var secs = Math.round((Date.now() - MG.t0) / 1000);
+      var best = await memBest();
       pg.innerHTML = '<div class="card center"><div class="gbig">' + arNum(MG.moves) + " حركة</div>" +
         '<div class="muted small">' + arNum(secs) + " ثانية · ٤ أزواج خلصوا</div></div>" +
-        '<div class="card tight"><div class="row between"><span class="small">' + esc(partnerName2()) + "</span>" +
-        '<span class="pg-count">' + (theirs ? (theirs.moves ? arNum(theirs.moves) + " حركة" : "خلص") : "لسه ما لعبش") + "</span></div></div>" +
+        '<div class="card tight"><div class="row between"><span class="small">أفضل نتيجة عندك</span><span class="pg-count">' +
+        (best.me ? arNum(best.me) + " حركة" : "—") + "</span></div>" +
+        '<div class="row between" style="margin-top:8px"><span class="small">' + esc(partnerName2()) + "</span>" +
+        '<span class="pg-count">' + (theirs ? (theirs.moves ? arNum(theirs.moves) + " حركة النهاردة" : "خلص النهاردة") : "لسه ما لعبش") + "</span></div>" +
+        '<div class="row between" style="margin-top:6px"><span class="muted small">أفضل نتيجة عنده</span><span class="muted small">' +
+        (best.them ? arNum(best.them) + " حركة" : "—") + "</span></div></div>" +
         '<button class="btn btn-primary btn-block" id="mg-again">العب تاني</button>' +
         '<div class="card"><div class="muted small">النص من حصن المسلم زي ما هو، والنتيجة بتتحفظ ليكم انتو الاتنين.</div></div>';
       $("#mg-again").addEventListener("click", function () {
