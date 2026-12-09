@@ -526,7 +526,7 @@
       '<div class="muted small">' + esc(av.name) + " · آية " + arNum(av.a) + "</div></button>" : "";
     var duaCard = duaTheirs ? '<div class="card"><div class="muted small">دعوة ' + esc(partnerName) + " ليك</div>" +
       '<div class="dua-text">' + esc(duaTheirs.text) + "</div></div>" : "";
-    $("#page").innerHTML =
+    var duoHtml =
       '<div class="duo">' +
         '<div class="card duo-card hero">' +
           '<div class="duo-label">أنا دلوقتي</div>' +
@@ -539,14 +539,38 @@
           '<div class="duo-status">' + statusLine() + "</div>" +
           '<div class="duo-time">' + esc(presenceText(S.partner && S.partner.last_seen)) + "</div>" +
         "</div>" +
-      "</div>" +
-      (togetherText() ? '<div class="together">' + togetherText() + "</div>" : "") +
-      nudgeHtml +
+      "</div>";
+
+    var focusHtml =
+      '<div class="card focus">' +
+        '<div class="row between"><div class="card-title">صلواتنا</div>' +
+          '<div class="pg-count" id="pme-n">' + arNum(pCount(prMine)) + " من ٥</div></div>" +
+        '<div id="hp">' + prayerGrid(prMine, true) + "</div>" +
+        '<div class="partner-line"><span class="muted small">' + esc(partnerName) + '</span><span class="pg-count">' + arNum(pCount(prTheirs)) + " من ٥</span></div>" +
+        prayerGrid(prTheirs, false, "mini") +
+      "</div>";
+
+    var wirdPctM = Math.min(100, Math.round((wirdDone / WIRD_TARGET) * 100));
+    var wirdPctT = Math.min(100, Math.round((wirdTheirs / WIRD_TARGET) * 100));
+    var wirdHtml =
       '<div class="card">' +
+        '<div class="row between"><div class="card-title">وردنا</div>' +
+          '<div class="pg-count">' + arNum(wirdDone) + " من " + arNum(WIRD_TARGET) + " آيات</div></div>" +
+        '<div class="bar"><i style="width:' + wirdPctM + '%"></i></div>' +
+        '<div class="partner-line"><span class="muted small">' + esc(partnerName) + '</span><span class="small">' + arNum(wirdTheirs) + " من " + arNum(WIRD_TARGET) + '</span></div>' +
+        '<div class="bar thin"><i style="width:' + wirdPctT + '%"></i></div>' +
+        '<button class="btn btn-primary btn-block" id="go-wird">' + (wirdDone >= WIRD_TARGET ? "افتح المصحف" : "كمّل وردك") + "</button>" +
+      "</div>";
+
+    var chipsHtml =
+      '<div class="card">' +
+        '<div class="card-title">حالتي دلوقتي</div>' +
         '<div class="chips" id="chips"></div>' +
         '<div class="inline-add"><input id="status-custom" type="text" maxlength="60" placeholder="أو اكتب حاجة تانية…">' +
         '<button class="btn btn-primary btn-sm" id="status-set">حدد</button></div>' +
-      "</div>" +
+      "</div>";
+
+    var dayHtml =
       '<div class="card day">' +
         '<div class="row-item"><div class="row between" style="margin-bottom:8px"><span class="muted small">مزاجي اليوم</span>' +
           '<span class="small">' + (moodTheirs ? "مزاجه: " + esc(moodTheirs) : '<span class="muted">لسه محددش</span>') + "</span></div>" +
@@ -554,20 +578,26 @@
         '<div class="row-item"><div class="muted small" style="margin-bottom:6px">سؤال اليوم</div>' +
           '<div class="qtext">' + esc(pick(QUESTIONS)) + "</div>" +
           '<button class="btn ' + (answered ? "btn-soft" : "btn-primary") + ' btn-block" id="go-q">' + (answered ? "شوف الإجابات" : "جاوب") + "</button></div>" +
-        '<div class="row-item"><div class="row between"><span class="muted small">صلواتنا</span>' +
-          '<span class="pg-count">أنا ' + arNum(pCount(prMine)) + " من ٥ · " + esc(partnerName) + " " + arNum(pCount(prTheirs)) + " من ٥</span></div>" +
-          '<div id="hp">' + prayerGrid(prMine, true, "mini") + "</div></div>" +
-        '<div class="row-item"><div class="row between"><span class="muted small">وردنا</span>' +
-          '<span class="small">أنا ' + arNum(wirdDone) + " · " + esc(partnerName) + " " + arNum(wirdTheirs) + "</span></div>" +
-          '<button class="btn btn-soft btn-block" id="go-wird" style="margin-top:8px">' + (wirdDone >= WIRD_TARGET ? "خلصت وردك ✓" : "اقرا ورد النهاردة") + "</button></div>" +
         '<div class="row-item"><div class="row between"><span class="muted small">امتنان النهاردة</span>' +
           '<span class="small">' + (grMine ? "كتبته ✓" : '<span class="muted">لسه</span>') + "</span></div>" +
           (grMine ? '<div style="margin-top:6px">' + esc(grMine.text) + "</div>" : '<button class="btn btn-soft btn-block" id="go-gr" style="margin-top:8px">اكتب حاجة بشكر عليها</button>') + "</div>" +
         '<div class="row-item"><div class="row between"><span class="muted small">عدّاد استغفارنا</span>' +
-          '<span class="small"><span id="hp-cnt-n">' + arNum(cntTotal) + "</span> مرة</span></div>" +
+          '<span class="pg-count"><span id="hp-cnt-n">' + arNum(cntTotal) + "</span> مرة</span></div>" +
           '<button class="btn btn-soft btn-block" id="hp-cnt" style="margin-top:8px">+ ١</button></div>' +
-      "</div>" +
-      ayahCard + duaCard + cd +
+      "</div>";
+
+    $("#page").innerHTML =
+      (togetherText() ? '<div class="hello">' + togetherText() + "</div>" : "") +
+      focusHtml +
+      wirdHtml +
+      ayahCard +
+      duaCard +
+      nudgeHtml +
+      '<div class="sec-title">حواليكم</div>' +
+      duoHtml +
+      chipsHtml +
+      dayHtml +
+      cd +
       memHtml +
       '<div class="sec-title">أقرب مواعيد</div>' + datesHtml;
 
