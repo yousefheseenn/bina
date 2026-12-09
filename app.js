@@ -170,7 +170,7 @@
     S.couple = r.data || null; S.partner = null;
     if (S.couple) {
       var pid = S.couple.member_a === S.user.id ? S.couple.member_b : S.couple.member_a;
-      if (pid) S.partner = (await sb.from("profiles").select("id,display_name,status_text,status_at").eq("id", pid).maybeSingle()).data || null;
+      if (pid) S.partner = (await sb.from("profiles").select("id,display_name,status_text,status_at,last_seen").eq("id", pid).maybeSingle()).data || null;
     }
     return S.couple;
   }
@@ -253,13 +253,47 @@
     renderPairChoice();
   }
   async function doSignOut() {
-    clearInterval(watchTimer); clearInterval(S.poll);
+    clearInterval(watchTimer); clearInterval(S.poll); clearInterval(S.beat);
     if (S.ch) { try { sb.removeChannel(S.ch); } catch (e) {} S.ch = null; }
     await sb.auth.signOut();
     S.user = null; S.profile = null; S.couple = null; S.partner = null;
     showScreen("screen-auth");
   }
 
+  var ONLINE_MS = 150000;   // 2.5 min without a heartbeat = offline
+  async function heartbeat() {
+    if (!S.user || document.hidden) return;
+    try {
+      await sb.from("profiles").update({ last_seen: new Date().toISOString() }).eq("id", S.user.id);
+      if (S.profile) S.profile.last_seen = new Date().toISOString();
+    } catch (e) {}
+  }
+  function startHeartbeat() {
+    heartbeat();
+    clearInterval(S.beat);
+    S.beat = setInterval(heartbeat, 45000);
+    if (!S.beatBound) {
+      S.beatBound = true;
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) heartbeat(); });
+      window.addEventListener("focus", heartbeat);
+    }
+  }
+  function isOnline(iso) {
+    if (!iso) return false;
+    var t = new Date(iso).getTime();
+    return (Date.now() - t) < ONLINE_MS;
+  }
+  function presenceText(iso) {
+    if (!iso) return "لسه مفتحش التطبيق";
+    var d = (Date.now() - new Date(iso).getTime()) / 1000;
+    if (d < ONLINE_MS / 1000) return "أونلاين دلوقتي";
+    if (d < 120) return "آخر مرة كان أونلاين من دقيقتين";
+    if (d < 3600) return "آخر مرة كان أونلاين من " + Math.floor(d / 60) + " د";
+    if (d < 86400) return "آخر مرة كان أونلاين من " + Math.floor(d / 3600) + " س";
+    if (d < 172800) return "آخر مرة كان أونلاين امبارح";
+    if (d < 604800) return "آخر مرة كان أونلاين من " + Math.floor(d / 86400) + " يوم";
+    try { return "آخر مرة كان أونلاين " + new Date(iso).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return "آخر مرة كان أونلاين"; }
+  }
   function startApp() {
     showScreen("app");
     $("#set-code").textContent = S.couple.invite_code;
@@ -267,6 +301,7 @@
     if (S.couple.important_date) $("#set-date").value = S.couple.important_date;
     if (S.couple.important_label) $("#set-date-label").value = S.couple.important_label;
     if (!S.bound) { bindApp(); S.bound = true; }
+    startHeartbeat();
     subscribe();
     clearInterval(S.poll);
     S.poll = setInterval(function () {
@@ -408,10 +443,12 @@
       sb.from("items").select("id,title,due_date").eq("couple_id", S.couple.id).eq("kind", "dates").not("due_date", "is", null).order("due_date", { ascending: true }).limit(3),
       sb.from("gratitude").select("user_id,text").eq("couple_id", S.couple.id).eq("day", todayKey()),
       sb.from("photos").select("id,storage_path,created_at").eq("couple_id", S.couple.id).order("created_at", { ascending: true }).limit(1),
-      sb.from("wird").select("ayahs").eq("user_id", S.user.id).eq("day", todayKey()).maybeSingle()
+      sb.from("wird").select("ayahs").eq("user_id", S.user.id).eq("day", todayKey()).maybeSingle(),
+      S.partner ? sb.from("profiles").select("id,display_name,status_text,status_at,last_seen").eq("id", S.partner.id).maybeSingle() : Promise.resolve({ data: null })
     ]);
     var m = res[0], dq = res[1], dates = res[2], gr = res[3], ph = res[4], wd = res[5];
     var wirdDone = (wd && wd.data && wd.data.ayahs) || 0;
+    if (res[6] && res[6].data) S.partner = res[6].data;
     var answered = (dq.data || []).some(function (x) { return x.user_id === S.user.id; });
     var grMine = (gr.data || []).find(function (x) { return x.user_id === S.user.id; });
     var moodMine = m.mine ? m.mine.mood : "";
@@ -457,8 +494,10 @@
           (S.profile.status_at ? '<div class="duo-time">' + esc(relTime(S.profile.status_at)) + "</div>" : "") +
         "</div>" +
         '<div class="card duo-card">' +
-          '<div class="duo-label">' + esc((S.partner && S.partner.display_name) || "شريكك") + " دلوقتي</div>" +
+          '<div class="duo-label"><span class="dot' + (isOnline(S.partner && S.partner.last_seen) ? " on" : "") + '"></span>' +
+            esc((S.partner && S.partner.display_name) || "شريكك") + " دلوقتي</div>" +
           '<div class="duo-status">' + statusLine() + "</div>" +
+          '<div class="duo-time">' + esc(presenceText(S.partner && S.partner.last_seen)) + "</div>" +
         "</div>" +
       "</div>" +
       (togetherText() ? '<div class="together">' + togetherText() + "</div>" : "") +
