@@ -301,6 +301,7 @@
     if (S.couple.important_date) $("#set-date").value = S.couple.important_date;
     if (S.couple.important_label) $("#set-date-label").value = S.couple.important_label;
     if (!S.bound) { bindApp(); S.bound = true; }
+    applyCalm();
     startHeartbeat();
     subscribe();
     clearInterval(S.poll);
@@ -315,6 +316,17 @@
     }, 12000);
     go("home");
   }
+  function calmOn() { try { return localStorage.getItem("bina-calm") === "1"; } catch (e) { return false; } }
+  function applyCalm() {
+    var on = calmOn();
+    document.body.classList.toggle("calm", on);
+    var b = $("#set-motion");
+    if (b) { b.textContent = on ? "تشغيل" : "إيقاف"; b.classList.toggle("on", on); }
+  }
+  function toggleCalm() {
+    try { localStorage.setItem("bina-calm", calmOn() ? "0" : "1"); } catch (e) {}
+    applyCalm();
+  }
   function bindApp() {
     $$("#tabbar .tab").forEach(function (t) {
       t.addEventListener("click", function () { go(t.getAttribute("data-nav")); });
@@ -327,6 +339,10 @@
     $("#set-date-save").addEventListener("click", saveDate);
     $("#set-copy-code").addEventListener("click", function () { copy(S.couple.invite_code); });
     $("#btn-signout").addEventListener("click", doSignOut);
+    var sn = $("#set-notifs");
+    if (sn) sn.addEventListener("click", function () { $("#sheet-settings").hidden = true; go("notifs"); });
+    var sm = $("#set-motion");
+    if (sm) sm.addEventListener("click", toggleCalm);
     var su = $("#set-unpair"); if (su) su.addEventListener("click", openUnpair);
     var uc = $("#unpair-cancel"); if (uc) uc.addEventListener("click", function () { $("#sheet-unpair").hidden = true; });
     var uc2 = $("#unpair-cancel2"); if (uc2) uc2.addEventListener("click", function () { $("#sheet-unpair").hidden = true; });
