@@ -765,6 +765,10 @@
       '<div style="font-weight:600;font-size:17px;margin-bottom:12px">' + esc(QUIZ[qi]) + "</div>";
     if (!mine) {
       html += '<textarea id="qz-input" rows="3" placeholder="اكتب إجابتك عنه…"></textarea><button class="btn btn-primary btn-block" id="qz-save">ابعتها</button>';
+      if (theirs) {
+        html += '<div class="muted small" style="margin-top:14px">' + esc(who) + " جاوب عنك:</div>";
+        html += "<div>" + esc(theirs.answer) + "</div>";
+      }
     } else {
       html += '<div class="muted small">إجابتك</div><div style="margin-bottom:8px">' + esc(mine.answer) + "</div>";
       html += '<div class="muted small" style="margin-top:10px">إجابته عنك</div>';
