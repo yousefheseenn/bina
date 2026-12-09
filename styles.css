@@ -253,8 +253,8 @@ html{scroll-behavior:smooth}
 #tabbar .tab svg{transition:transform .2s ease}
 #tabbar .tab.active svg{transform:translateY(-1px)}
 #page{will-change:auto}
-.page-in{animation:pageIn .2s cubic-bezier(.2,.8,.25,1) both}
-@keyframes pageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.page-in{animation:pageIn .18s ease both}
+@keyframes pageIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion: no-preference){
   .grid .tile{animation:rise .22s cubic-bezier(.2,.8,.25,1) both}
   .list .li{animation:rise .18s ease both}
