@@ -185,6 +185,7 @@
     if (code.length < 8) return pairErr("الكود ٨ حروف، اكتبه كامل");
     var r = await sb.rpc("join_couple", { p_code: code });
     if (r.error) return pairErr(errMsg(r.error));
+    if (r.data && r.data !== "ok") return pairErr(errMsg({ message: r.data }));
     await afterLogin();
   });
   $("#btn-copy-code").addEventListener("click", function () { copy(S.couple.invite_code); });
