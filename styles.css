@@ -252,7 +252,7 @@ html{scroll-behavior:smooth}
 .chip:active{transform:scale(.96)}
 #tabbar .tab svg{transition:transform .2s ease}
 #tabbar .tab.active svg{transform:translateY(-1px)}
-#page{will-change:opacity}
+#page{will-change:auto}
 .page-in{animation:pageIn .2s cubic-bezier(.2,.8,.25,1) both}
 @keyframes pageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: no-preference){
