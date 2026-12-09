@@ -51,6 +51,25 @@
     memories: { t: "ذكرياتنا", ico: "📸", sub: "سجل بالتاريخ", ph: "ذكرى…", date: true }
   };
 
+  var APP_V = "74";
+  window.__lastErr = window.__lastErr || "";
+  window.addEventListener("error", function (e) { try { window.__lastErr = String((e && e.message) || "error") + " @ " + new Date().toLocaleTimeString("ar-EG"); } catch (x) {} });
+  window.addEventListener("unhandledrejection", function (e) { try { var r = e && e.reason; window.__lastErr = String((r && (r.message || r)) || "promise") + " @ " + new Date().toLocaleTimeString("ar-EG"); } catch (x) {} });
+  function showDebugBar() {
+    if (!/[?&]debug=1/.test(location.search)) return;
+    var el = document.createElement("div");
+    el.id = "dbgbar";
+    el.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:999;background:rgba(42,32,36,.92);color:#fff;font:11px/1.5 system-ui;padding:6px 10px;direction:rtl;text-align:right";
+    document.body.appendChild(el);
+    var upd = function () { el.textContent = diagText(); };
+    upd(); setInterval(upd, 2000);
+  }
+  function diagText() {
+    var sw = "بدون كاش";
+    try { if (navigator.serviceWorker && navigator.serviceWorker.controller) sw = "سيرفس وركر شغال"; } catch (e) {}
+    return "النسخة " + APP_V + " · " + sw + " · " + (navigator.onLine === false ? "مش متصل" : "متصل") +
+      (window.__lastErr ? " · آخر خطأ: " + window.__lastErr : " · مفيش أخطاء");
+  }
   var S = {
     user: null, profile: null, couple: null, partner: null,
     route: { name: "home", kind: null }, ch: null, poll: null, bound: false
@@ -367,7 +386,11 @@
       t.addEventListener("click", function () { go(t.getAttribute("data-nav")); });
     });
     $("#back-btn").addEventListener("click", function () { go(S.route.name === "hub" ? "home" : "hub"); });
-    $("#btn-settings").addEventListener("click", function () { $("#sheet-settings").hidden = false; });
+    $("#btn-settings").addEventListener("click", function () {
+      $("#sheet-settings").hidden = false;
+      var d = $("#set-diag"); if (d) d.textContent = diagText();
+      var v = $("#set-ver"); if (v) v.textContent = "نسخة " + APP_V;
+    });
     $("#btn-bell").addEventListener("click", function () { go("notifs"); });
     $("#settings-close").addEventListener("click", function () { $("#sheet-settings").hidden = true; });
     $("#set-name-save").addEventListener("click", saveName);
@@ -2394,8 +2417,20 @@
       try { showScreen("screen-auth"); } catch (e2) {}
       toast("مش عارفين نوصل، جرّب تحديث الصفحة");
     }
+    showDebugBar();
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });
+      window.addEventListener("load", function () {
+        try {
+          navigator.serviceWorker.getRegistrations().then(function (rs) {
+            rs.forEach(function (r) {
+              var u = (r.active && r.active.scriptURL) || (r.installing && r.installing.scriptURL) || (r.waiting && r.waiting.scriptURL) || "";
+              if (u.indexOf("sw2.js") < 0) { try { r.unregister(); } catch (e) {} }
+            });
+          }).catch(function () {});
+        } catch (e) {}
+        try { if (window.caches && caches.keys) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {}); } catch (e) {}
+        navigator.serviceWorker.register("./sw2.js?v=" + APP_V).catch(function () {});
+      });
     }
   })();
 })();
