@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=9">
+<link rel="stylesheet" href="./styles.css?v=10">
 <title>بينا</title>
 </head>
 <body>
@@ -124,14 +124,31 @@
     <div class="row between"><span class="muted">كود الربط</span><span class="big-code small" id="set-code">------</span></div>
     <button class="btn btn-soft btn-block" id="set-copy-code">انسخ الكود</button>
     <hr>
-    <button class="btn btn-danger btn-block" id="btn-signout">خروج</button>
+    <hr>
+    <p class="muted small" style="margin-bottom:10px">إلغاء الربط بيمسح المساحة المشتركة كلها: القايمة، الملاحظات، الصور، الأجوبة، المزاج، الامتنان، وكل حاجة تانية. مفيش رجوع بعدها.</p>
+    <button class="btn btn-danger btn-block" id="set-unpair">إلغاء الربط</button>
+    <hr>
+    <button class="btn btn-soft btn-block" id="btn-signout">خروج من الحساب</button>
     <p class="tiny">مفيش لوكيشن في التطبيق ده خالص: لا GPS ولا خرائط ولا إحداثيات.</p>
+  </div>
+</div>
+
+
+<div id="sheet-unpair" class="sheet" hidden>
+  <div class="sheet-body">
+    <div class="sheet-head"><span></span><strong>إلغاء الربط</strong>
+      <button class="btn btn-link" id="unpair-cancel">رجوع</button></div>
+    <p>هيتفك الربط بينكم، وهتخرج انت وشريكك من المساحة المشتركة.</p>
+    <p class="muted small">اللي هيتمسح نهائي: القايمة، الملاحظات، الصور، سؤال اليوم والأجوبة، المزاج، الامتنان، الكويز، المواعيد، الذكريات، الأهداف، خطة الأسبوع، الأفلام. الكود بتاعكم هيبطل شغال، ومش هينفع حد يدخل تاني بيه. مفيش رجوع بعد التأكيد.</p>
+    <p class="muted small">حسابكم انتو الاتنين بيفضل موجود، وتقدروا تعملوا كود جديد وتربطوا من تاني.</p>
+    <button class="btn btn-danger btn-block" id="unpair-go">أيوه، الغي الربط وامسح المساحة</button>
+    <button class="btn btn-link btn-block" id="unpair-cancel2">خلاص، رجوع</button>
   </div>
 </div>
 
 <div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="./config.js"></script>
-<script src="./app.js?v=9"></script>
+<script src="./app.js?v=10"></script>
 </body>
 </html>
