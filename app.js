@@ -7,207 +7,155 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
   });
 
+  var PRESETS = ["بذاكر", "بلعب", "بسكرول", "هنام", "باكل", "في الشغل", "في الطريق", "فاضي", "مشغول", "زهقان"];
+  var MOODS = [
+    { k: "😊", t: "مبسوط" }, { k: "😌", t: "رايق" }, { k: "🥰", t: "حبيب" },
+    { k: "😐", t: "عادي" }, { k: "😔", t: "مخنوق" }, { k: "😤", t: "متضايق" },
+    { k: "🥱", t: "تعبان" }, { k: "😴", t: "عايز أنام" }
+  ];
   var QUESTIONS = [
-    "إيه أكتر حاجة بتحبها فيّ؟",
-    "أول مرة حسيت إني شخص مهم بالنسبالك كانت امتى؟",
-    "لو سافرنا بكرة لأي مكان، تحب يكون فين؟",
-    "إيه الحاجة اللي نفسك نعملها مع بعض السنة دي؟",
-    "إيه أكتر ذكرى بينا بتحبها؟",
-    "إيه اللي بيخليك تحس إنك مرتاح معايا؟",
-    "لو تقدر تغيّر حاجة واحدة فيّ، هتغيّر إيه؟ (بصراحة)",
-    "إيه أكتر حاجة بتخاف منها؟",
-    "إيه اللي بيضحّكك فيّ؟",
-    "إيه أحلى كلمة سمعتها مني؟",
-    "إيه الحاجة اللي نفسك أقولها لك أكتر؟",
-    "إيه اليوم اللي نفسك تعيده تاني معايا؟",
-    "إيه أكتر حاجة بتفتخر بيها في نفسك؟",
-    "إيه اللي بيزعّلك فيّ من غير ما تقول؟",
-    "لو كتبت رسالة لنفسك بعد ١٠ سنين، هتقول إيه؟",
-    "إيه أكتر حاجة بتحب نعملها مع بعض؟",
-    "إيه الحاجة اللي نفسك أكون فاهماك فيها أكتر؟",
-    "إيه أكتر حاجة بتحبها في يومك؟",
-    "إيه أول انطباع أخدته عني؟ واتغيّر؟",
-    "إيه اللي بتحس إنه ناقص بينا؟",
-    "لو عندنا يوم كامل فاضي، هنعمله إيه؟",
-    "إيه أكتر حاجة بتخليك تحس بالأمان معايا؟",
-    "إيه اللي نفسك تسامحني عليه؟",
-    "إيه أكتر حاجة بتتعلمها مني؟",
-    "إيه الحاجة الصغيرة اللي لو عملتها هتفرّحك؟",
-    "إيه أكتر حاجة بتخليك تشتاق لي؟",
-    "إيه حلمك اللي نفسك أحققه معاك؟",
-    "إيه اللي بيخوّفك في المستقبل؟",
-    "إيه أكتر حاجة بتحبها في صوتي؟",
-    "لو وصفت حبنا في كلمة واحدة، هتكون إيه؟"
+    "إيه أكتر حاجة بتحبها فيّ؟", "أول مرة حسيت إني شخص مهم بالنسبالك كانت امتى؟",
+    "لو سافرنا بكرة لأي مكان، تحب يكون فين؟", "إيه الحاجة اللي نفسك نعملها مع بعض السنة دي؟",
+    "إيه أكتر ذكرى بينا بتحبها؟", "إيه اللي بيخليك تحس إنك مرتاح معايا؟",
+    "لو تقدر تغيّر حاجة واحدة فيّ، هتغيّر إيه؟", "إيه أكتر حاجة بتخاف منها؟",
+    "إيه اللي بيضحّكك فيّ؟", "إيه أحلى كلمة سمعتها مني؟",
+    "إيه الحاجة اللي نفسك أقولها لك أكتر؟", "إيه اليوم اللي نفسك تعيده تاني معايا؟",
+    "إيه أكتر حاجة بتفتخر بيها في نفسك؟", "إيه اللي بيزعّلك فيّ من غير ما تقول؟",
+    "لو كتبت رسالة لنفسك بعد ١٠ سنين، هتقول إيه؟", "إيه أكتر حاجة بتحب نعملها مع بعض؟",
+    "إيه الحاجة اللي نفسك أكون فاهماك فيها أكتر؟", "إيه أكتر حاجة بتحبها في يومك؟",
+    "إيه أول انطباع أخدته عني؟ واتغيّر؟", "إيه اللي بتحس إنه ناقص بينا؟",
+    "لو عندنا يوم كامل فاضي، هنعمله إيه؟", "إيه أكتر حاجة بتخليك تحس بالأمان معايا؟",
+    "إيه اللي نفسك تسامحني عليه؟", "إيه أكتر حاجة بتتعلمها مني؟",
+    "إيه الحاجة الصغيرة اللي لو عملتها هتفرّحك؟", "إيه أكتر حاجة بتخليك تشتاق لي؟",
+    "إيه حلمك اللي نفسك أحققه معاك؟", "إيه اللي بيخوّفك في المستقبل؟",
+    "إيه أكتر حاجة بتحبها في صوتي؟", "لو وصفت حبنا في كلمة واحدة، هتكون إيه؟"
+  ];
+  var QUIZ = [
+    "إيه أكتر حاجة بتحبها فيه؟", "إيه أكتر حاجة بتزعّله؟", "إيه حلمه اللي مش بيقول عليه كتير؟",
+    "إيه اللي بيخليه يحس إنه محبوب؟", "إيه أحلى ذكرى بينكم في نظره؟", "إيه أكتر حاجة بيخاف منها؟",
+    "إيه اللي بيخليه يضحك من قلبه؟", "لو عنده يوم فاضي، هيعمله إيه؟", "إيه أكتر حاجة نفسك تغيرها فيه؟",
+    "إيه أكتر حاجة بتحبها في يومه؟", "إيه اللي نفسك تقوله ومقولتوش؟", "إيه أكتر حاجة بتحس إنكم شبه بعض فيها؟"
   ];
 
-  var PRESETS = ["بذاكر", "بلعب", "بسكرول", "هنام", "باكل", "في الشغل", "في الطريق", "فاضي", "مشغول", "زهقان"];
+  var KINDS = {
+    todo:     { t: "قايمة مشتركة", ico: "✅", sub: "حاجات محتاجة تتعمل", ph: "ضيف حاجة…", check: true },
+    wish:     { t: "حاجات عايزين نعملها", ico: "🌱", sub: "أمنيات صغيرة وكبيرة", ph: "حاجة نفسنا نعملها…", check: true },
+    watch:    { t: "أفلام ومسلسلات", ico: "🎬", sub: "نتفرج عليها مع بعض", ph: "اسم الفيلم أو المسلسل…", check: true },
+    week:     { t: "خطة الأسبوع", ico: "🗓️", sub: "خطط الأسبوع", ph: "حاجة في خطة الأسبوع…", check: true },
+    goals:    { t: "أهدافنا", ico: "🎯", sub: "بنسبة تقدم", ph: "هدف جديد…", progress: true },
+    dates:    { t: "مواعيد و تذكيرات", ico: "⏰", sub: "حاجات جاية", ph: "موعد جديد…", date: true },
+    memories: { t: "ذكرياتنا", ico: "📸", sub: "سجل بالتاريخ", ph: "ذكرى…", date: true }
+  };
 
-  var S = { user: null, profile: null, couple: null, partner: null, view: "home", ch: null, poll: null, noteId: null, bound: false };
+  var S = {
+    user: null, profile: null, couple: null, partner: null,
+    route: { name: "home", kind: null }, ch: null, poll: null, bound: false
+  };
   var authMode = "in";
 
-  /* ---------------- helpers ---------------- */
-  function toast(msg) {
-    var t = $("#toast");
-    t.textContent = msg;
-    t.classList.add("show");
-    clearTimeout(t._t);
-    t._t = setTimeout(function () { t.classList.remove("show"); }, 2800);
+  function toast(m) {
+    var t = $("#toast"); t.textContent = m; t.classList.add("show");
+    clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove("show"); }, 2600);
   }
-  function showScreen(id) {
-    $$(".screen").forEach(function (s) { s.classList.toggle("active", s.id === id); });
-    window.scrollTo(0, 0);
+  function showScreen(id) { $$(".screen").forEach(function (s) { s.classList.toggle("active", s.id === id); }); window.scrollTo(0, 0); }
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function todayKey() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function dayIndex() { var d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2024, 0, 1)) / 86400000); }
+  function pick(arr) { return arr[((dayIndex() % arr.length) + arr.length) % arr.length]; }
+  function fmtTime(iso) { try { return new Date(iso).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } }
+  function fmtDate(s) {
+    if (!s) return "";
+    var p = String(s).split("-").map(Number);
+    try { return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return s; }
   }
-  function esc(v) {
-    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
-      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
-    });
-  }
-  function todayKey() {
-    var d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  }
-  function qOfDay() {
-    var d = new Date();
-    var days = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2024, 0, 1)) / 86400000);
-    return QUESTIONS[((days % QUESTIONS.length) + QUESTIONS.length) % QUESTIONS.length];
-  }
-  function fmtTime(iso) {
-    try { return new Date(iso).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
-  }
-  function fmtDay(iso) {
-    var d = new Date(iso), t = new Date();
-    if (d.toDateString() === t.toDateString()) return "النهاردة";
-    return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+  function daysTo(s) {
+    if (!s) return null;
+    var p = String(s).split("-").map(Number);
+    var t = new Date(p[0], p[1] - 1, p[2]); var n = new Date(); n.setHours(0, 0, 0, 0);
+    return Math.round((t - n) / 86400000);
   }
   function errMsg(e) {
     var m = (e && (e.message || e.error_description || e.details)) || "";
     if (/invalid login credentials/i.test(m)) return "الإيميل أو الباسورد غلط";
     if (/user already registered/i.test(m)) return "الإيميل ده معمول بيه حساب قبل كده، جرّب تدخل.";
-    if (/email not confirmed/i.test(m)) return "الإيميل محتاج تأكيد. جرّب تدخل تاني.";
     if (/already_paired/i.test(m)) return "انت مربوط بالفعل.";
-    if (/invalid_code/i.test(m)) return "الكود غلط، اتأكد منه واكتبه تاني.";
+    if (/invalid_code/i.test(m)) return "الكود غلط، اتأكد منه.";
     if (/own_code/i.test(m)) return "ده الكود بتاعك انت، ابعته لشريكك.";
     if (/couple_full/i.test(m)) return "الكود ده مستخدم بالفعل.";
-    if (/password/i.test(m) && /6/.test(m)) return "الباسورد لازم ٦ حروف على الأقل.";
-    if (/fetch|network|failed to fetch/i.test(m)) return "مش قادر أوصل للسيرفر، اتأكد من النت وحاول تاني.";
-    if (/signup_no_session/.test(m)) return "الحساب اتعمل بس محتاج تأكيد ايميل، جرّب تدخل.";
+    if (/fetch|network|failed to fetch/i.test(m)) return "مش قادر أوصل للسيرفر، اتأكد من النت.";
+    if (/signup_no_session/i.test(m)) return "الحساب اتعمل بس محتاج تأكيد ايميل.";
     return m || "حصلت مشكلة، حاول تاني.";
   }
 
-  /* ---------------- auth ---------------- */
   $$("#auth-seg .seg-btn").forEach(function (b) {
     b.addEventListener("click", function () {
       authMode = b.getAttribute("data-mode");
       $$("#auth-seg .seg-btn").forEach(function (x) { x.classList.toggle("active", x === b); });
       $("#field-name").style.display = authMode === "up" ? "block" : "none";
       $("#auth-submit").textContent = authMode === "up" ? "اعمل حساب" : "دخول";
-      $("#auth-hint").textContent = authMode === "up"
-        ? "بالايميل والباسورد بس، من غير تأكيد ايميل."
-        : 'مفيش حساب؟ اضغط "حساب جديد" واعمل واحد في ثانية.';
+      $("#auth-hint").textContent = authMode === "up" ? "بالايميل والباسورد بس." : 'مفيش حساب؟ اضغط "حساب جديد".';
     });
   });
-
-  function showErr(msg) {
-    var b = $("#auth-error");
-    b.textContent = msg;
-    b.hidden = false;
-  }
-
+  function showErr(msg) { var b = $("#auth-error"); b.textContent = msg; b.hidden = false; }
   async function doAuth() {
-    var email = $("#auth-email").value.trim();
-    var pass = $("#auth-pass").value;
-    var name = $("#auth-name").value.trim();
+    var email = $("#auth-email").value.trim(), pass = $("#auth-pass").value, name = $("#auth-name").value.trim();
     $("#auth-error").hidden = true;
     if (!email || !pass) return showErr("اكتب الإيميل والباسورد");
     if (pass.length < 6) return showErr("الباسورد ٦ حروف على الأقل");
-    var btn = $("#auth-submit");
-    btn.disabled = true; btn.textContent = "…";
+    var btn = $("#auth-submit"); btn.disabled = true; btn.textContent = "…";
     try {
-      var res;
-      if (authMode === "up") {
-        res = await sb.auth.signUp({ email: email, password: pass, options: { data: { display_name: name || email.split("@")[0] } } });
-      } else {
-        res = await sb.auth.signInWithPassword({ email: email, password: pass });
-      }
+      var res = authMode === "up"
+        ? await sb.auth.signUp({ email: email, password: pass, options: { data: { display_name: name || email.split("@")[0] } } })
+        : await sb.auth.signInWithPassword({ email: email, password: pass });
       if (res.error) throw res.error;
       if (!res.data.session) throw new Error("signup_no_session");
       await afterLogin();
-    } catch (e) {
-      showErr(errMsg(e));
-    } finally {
-      btn.disabled = false;
-      btn.textContent = authMode === "up" ? "اعمل حساب" : "دخول";
-    }
+    } catch (e) { showErr(errMsg(e)); }
+    finally { btn.disabled = false; btn.textContent = authMode === "up" ? "اعمل حساب" : "دخول"; }
   }
   $("#auth-submit").addEventListener("click", doAuth);
   $("#auth-pass").addEventListener("keydown", function (e) { if (e.key === "Enter") doAuth(); });
 
-  /* ---------------- session ---------------- */
   async function afterLogin() {
     var u = await sb.auth.getUser();
     var user = u.data ? u.data.user : null;
     if (!user) { showScreen("screen-auth"); return; }
     S.user = user;
-
     var prof = (await sb.from("profiles").select("id,display_name,couple_id,status_text,status_at").eq("id", user.id).maybeSingle()).data;
     if (!prof) {
       var meta = user.user_metadata || {};
       await sb.from("profiles").insert({ id: user.id, display_name: meta.display_name || (user.email || "").split("@")[0] });
       prof = (await sb.from("profiles").select("id,display_name,couple_id,status_text,status_at").eq("id", user.id).maybeSingle()).data;
     }
-    if (!prof) { toast("مش قادر أحمّل البروفايل، حاول تاني"); return; }
+    if (!prof) { toast("مش قادر أحمّل البروفايل"); return; }
     S.profile = prof;
-
-    if (!prof.couple_id) { renderPairChoice(); return; }
+    if (!prof.couple_id) return renderPairChoice();
     await loadCouple();
-    if (!S.couple) { renderPairChoice(); return; }
-    if (!S.partner) { renderPairWaiting(); return; }
+    if (!S.couple) return renderPairChoice();
+    if (!S.partner) return renderPairWaiting();
     startApp();
   }
-
   async function loadCouple() {
-    var res = await sb.from("couples").select("id,invite_code,member_a,member_b,important_date,important_label").eq("id", S.profile.couple_id).maybeSingle();
-    S.couple = res.data || null;
-    S.partner = null;
+    var r = await sb.from("couples").select("id,invite_code,member_a,member_b,important_date,important_label").eq("id", S.profile.couple_id).maybeSingle();
+    S.couple = r.data || null; S.partner = null;
     if (S.couple) {
       var pid = S.couple.member_a === S.user.id ? S.couple.member_b : S.couple.member_a;
-      if (pid) {
-        var p = (await sb.from("profiles").select("id,display_name,status_text,status_at").eq("id", pid).maybeSingle()).data;
-        S.partner = p || null;
-      }
+      if (pid) S.partner = (await sb.from("profiles").select("id,display_name,status_text,status_at").eq("id", pid).maybeSingle()).data || null;
     }
     return S.couple;
   }
 
-  /* ---------------- pairing ---------------- */
-  function pairErr(msg) {
-    var b = $("#pair-error");
-    b.textContent = msg; b.hidden = false;
-  }
-  function renderPairChoice() {
-    $("#pair-choice").hidden = false;
-    $("#pair-wait").hidden = true;
-    $("#pair-error").hidden = true;
-    showScreen("screen-pair");
-  }
-  function renderPairWaiting() {
-    $("#pair-choice").hidden = true;
-    $("#pair-wait").hidden = false;
-    $("#pair-error").hidden = true;
-    $("#pair-code").textContent = S.couple.invite_code;
-    showScreen("screen-pair");
-    watchForPartner();
-  }
+  function pairErr(m) { var b = $("#pair-error"); b.textContent = m; b.hidden = false; }
+  function renderPairChoice() { $("#pair-choice").hidden = false; $("#pair-wait").hidden = true; $("#pair-error").hidden = true; showScreen("screen-pair"); }
   var watchTimer = null;
-  function watchForPartner() {
+  function renderPairWaiting() {
+    $("#pair-choice").hidden = true; $("#pair-wait").hidden = false; $("#pair-error").hidden = true;
+    $("#pair-code").textContent = S.couple.invite_code; showScreen("screen-pair");
     clearInterval(watchTimer);
     watchTimer = setInterval(async function () {
       if (!S.couple) return;
       var c = (await sb.from("couples").select("member_b").eq("id", S.couple.id).maybeSingle()).data;
-      if (c && c.member_b) {
-        clearInterval(watchTimer);
-        await afterLogin();
-      }
+      if (c && c.member_b) { clearInterval(watchTimer); await afterLogin(); }
     }, 4000);
   }
   $("#btn-create-code").addEventListener("click", async function () {
@@ -226,403 +174,587 @@
   });
   $("#btn-copy-code").addEventListener("click", function () { copy(S.couple.invite_code); });
   $("#btn-share-code").addEventListener("click", function () {
-    var url = location.origin + location.pathname;
-    var txt = "كود بينا بتاعنا: " + S.couple.invite_code + "\nنزّل التطبيق من هنا: " + url;
+    var txt = "كود بينا بتاعنا: " + S.couple.invite_code + "\nالتطبيق: " + location.origin + location.pathname;
     window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
   });
   $("#btn-signout-pair").addEventListener("click", doSignOut);
-  $("#join-code").addEventListener("input", function (e) {
-    e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  });
-
-  function copy(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { toast("اتنسخ"); }, function () { toast(text); });
-    } else { toast(text); }
+  $("#join-code").addEventListener("input", function (e) { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
+  function copy(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast("اتنسخ"); }, function () { toast(t); });
+    else toast(t);
   }
   async function doSignOut() {
-    clearInterval(watchTimer);
+    clearInterval(watchTimer); clearInterval(S.poll);
     if (S.ch) { try { sb.removeChannel(S.ch); } catch (e) {} S.ch = null; }
-    clearInterval(S.poll);
     await sb.auth.signOut();
     S.user = null; S.profile = null; S.couple = null; S.partner = null;
     showScreen("screen-auth");
   }
 
-  /* ---------------- app ---------------- */
   function startApp() {
     showScreen("app");
-    $("#partner-name").textContent = (S.partner.display_name || "شريكك");
-    $("#partner-sub").textContent = "مربوطين مع بعض";
-    $("#avatar").textContent = (S.partner.display_name || "؟").trim().charAt(0) || "؟";
     $("#set-code").textContent = S.couple.invite_code;
     $("#set-name").value = S.profile.display_name || "";
     if (S.couple.important_date) $("#set-date").value = S.couple.important_date;
     if (S.couple.important_label) $("#set-date-label").value = S.couple.important_label;
     if (!S.bound) { bindApp(); S.bound = true; }
-    renderStatus();
-    loadQuestion(); loadChat(); loadList(); loadNotes(); loadPhotos(); renderCountdown();
     subscribe();
     clearInterval(S.poll);
-    S.poll = setInterval(function () {
-      if (document.hidden) return;
-      if (S.view === "chat") loadChat();
-      else if (S.view === "list") loadList();
-      else if (S.view === "notes") loadNotes();
-      else if (S.view === "home") { loadQuestion(); loadCouple().then(function () { renderCountdown(); renderStatus(); }); }
-    }, 9000);
+    S.poll = setInterval(function () { if (!document.hidden) refresh(); }, 12000);
+    go("home");
   }
-
   function bindApp() {
-    $$(".tab").forEach(function (t) {
-      t.addEventListener("click", function () { switchView(t.getAttribute("data-view")); });
+    $$("#tabbar .tab").forEach(function (t) {
+      t.addEventListener("click", function () { go(t.getAttribute("data-nav")); });
     });
-    $$(".quick").forEach(function (q) {
-      q.addEventListener("click", function () { switchView(q.getAttribute("data-go")); });
-    });
-    $("#chat-form").addEventListener("submit", function (e) { e.preventDefault(); sendMsg(); });
-    $("#list-form").addEventListener("submit", function (e) { e.preventDefault(); addItem(); });
-    $("#btn-q-save").addEventListener("click", saveAnswer);
-    $("#btn-new-note").addEventListener("click", newNote);
-    $("#note-cancel").addEventListener("click", function () { $("#sheet-note").hidden = true; });
-    $("#note-save").addEventListener("click", saveNote);
-    $("#note-delete").addEventListener("click", deleteNote);
+    $("#back-btn").addEventListener("click", function () { go(S.route.name === "hub" ? "home" : "hub"); });
     $("#btn-settings").addEventListener("click", function () { $("#sheet-settings").hidden = false; });
     $("#settings-close").addEventListener("click", function () { $("#sheet-settings").hidden = true; });
     $("#set-name-save").addEventListener("click", saveName);
     $("#set-date-save").addEventListener("click", saveDate);
     $("#set-copy-code").addEventListener("click", function () { copy(S.couple.invite_code); });
     $("#btn-signout").addEventListener("click", doSignOut);
-    $("#btn-set-date").addEventListener("click", function () { $("#sheet-settings").hidden = false; });
-    $("#photo-input").addEventListener("change", uploadPhoto);
+    $$(".sheet").forEach(function (sh) { sh.addEventListener("click", function (e) { if (e.target === sh) sh.hidden = true; }); });
+  }
+
+  function go(name, kind) {
+    S.route = { name: name, kind: kind || null };
+    var titles = {
+      home: "بينا", hub: "كل حاجة", me: "إحنا", status: "حالتي دلوقتي", mood: "مزاج اليوم",
+      question: "سؤال اليوم", gratitude: "امتنان", notes: "ملاحظات", album: "ألبوم الصور",
+      countdown: "يومنا المهم", quiz: "كويز عن بعض"
+    };
+    $("#appbar-title").textContent = kind ? KINDS[kind].t : (titles[name] || "بينا");
+    $("#back-btn").hidden = (name === "home" || name === "hub" || name === "me");
+    $$("#tabbar .tab").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-nav") === name); });
+    window.scrollTo(0, 0);
+    refresh();
+  }
+  function refresh() {
+    var n = S.route.name, k = S.route.kind;
+    if (n === "home") return renderHome();
+    if (n === "hub") return renderHub();
+    if (n === "me") return renderMe();
+    if (n === "status") return renderStatusPage();
+    if (n === "mood") return renderMoodPage();
+    if (n === "question") return renderQuestionPage();
+    if (n === "gratitude") return renderGratitudePage();
+    if (n === "notes") return renderNotes();
+    if (n === "album") return renderAlbum();
+    if (n === "countdown") return renderCountdownPage();
+    if (n === "quiz") return renderQuiz();
+    if (k) return renderItems(k);
+  }
+
+  function statusLine() {
+    var p = S.partner || {};
+    if (!p.status_text) return '<span class="muted">مش محدد</span>';
+    return esc(p.status_text) + (p.status_at ? ' <span class="muted small">· ' + esc(fmtTime(p.status_at)) + "</span>" : "");
+  }
+  async function moodsToday() {
+    var r = await sb.from("moods").select("user_id,mood").eq("couple_id", S.couple.id).eq("day", todayKey());
+    var rows = r.data || [];
+    return { mine: rows.find(function (x) { return x.user_id === S.user.id; }), theirs: rows.find(function (x) { return x.user_id !== S.user.id; }) };
+  }
+
+  async function renderHome() {
+    var m = await moodsToday();
+    var dq = await sb.from("daily_answers").select("user_id").eq("couple_id", S.couple.id).eq("day", todayKey());
+    var answered = (dq.data || []).some(function (x) { return x.user_id === S.user.id; });
+    var dates = await sb.from("items").select("id,title,due_date").eq("couple_id", S.couple.id).eq("kind", "dates").not("due_date", "is", null).order("due_date", { ascending: true }).limit(3);
+    var gr = await sb.from("gratitude").select("user_id,text").eq("couple_id", S.couple.id).eq("day", todayKey());
+    var grMine = (gr.data || []).find(function (x) { return x.user_id === S.user.id; });
+    var moodMine = m.mine ? m.mine.mood : "";
+    var moodTheirs = m.theirs ? m.theirs.mood : "";
+
+    var cd;
+    if (S.couple.important_date) {
+      var d = daysTo(S.couple.important_date);
+      cd = '<div class="card hero"><div class="cd-label">' + esc(S.couple.important_label || "يومنا") + "</div>" +
+        '<div><span class="cd-num">' + Math.abs(d) + '</span><span class="cd-unit">' + (d >= 0 ? "يوم فاضل" : "يوم عدّى") + "</span></div>" +
+        '<div class="muted small">' + esc(fmtDate(S.couple.important_date)) + "</div></div>";
+    } else {
+      cd = '<button class="card hero" style="width:100%;text-align:start;border:0;font:inherit" id="go-cd">' +
+        '<div class="cd-label">يومنا المهم</div><div class="muted">حدد التاريخ اللي بيهمكم</div></button>';
+    }
+
+    var datesHtml = (dates.data || []).length
+      ? '<div class="list">' + (dates.data || []).map(function (it) {
+          var dd = daysTo(it.due_date);
+          return '<div class="li"><div class="txt"><div class="tt">' + esc(it.title) + '</div><div class="ts">' +
+            esc(fmtDate(it.due_date)) + (dd >= 0 ? " · فاضل " + dd + " يوم" : "") + "</div></div></div>";
+        }).join("") + "</div>"
+      : '<div class="card empty">مفيش مواعيد قريبة</div>';
+
+    $("#page").innerHTML =
+      '<div class="card hero">' +
+        '<div class="cd-label">حالتي دلوقتي</div>' +
+        '<div class="status-big" id="my-status">' + (S.profile.status_text ? esc(S.profile.status_text) : "مش محدد") + "</div>" +
+        '<div class="chips" id="chips"></div>' +
+        '<div class="inline-add"><input id="status-custom" type="text" maxlength="60" placeholder="أو اكتب حاجة تانية…">' +
+        '<button class="btn btn-primary btn-sm" id="status-set">حدد</button></div>' +
+      "</div>" +
+      '<div class="card tight"><div class="row between"><span class="muted small">' + esc((S.partner && S.partner.display_name) || "شريكك") + " دلوقتي</span>" +
+        '<span>' + statusLine() + "</span></div></div>" +
+      '<div class="card tight"><div class="row between" style="margin-bottom:10px"><span class="muted small">مزاجي اليوم</span>' +
+        '<span class="small">' + (moodTheirs ? "مزاجه: " + esc(moodTheirs) : '<span class="muted">لسه محددش</span>') + "</span></div>" +
+        '<div class="chips" id="mood-chips"></div></div>' +
+      cd +
+      '<div class="card"><div class="cd-label">سؤال اليوم</div><div style="font-weight:600;margin-bottom:10px">' + esc(pick(QUESTIONS)) + "</div>" +
+        '<button class="btn ' + (answered ? "btn-soft" : "btn-primary") + ' btn-block" id="go-q">' + (answered ? "شوف الإجابات" : "جاوب") + "</button></div>" +
+      '<div class="card tight"><div class="row between"><span class="muted small">امتنان النهاردة</span>' +
+        '<span class="small">' + (grMine ? "كتبته ✓" : '<span class="muted">لسه</span>') + "</span></div>" +
+        (grMine ? '<div style="margin-top:6px">' + esc(grMine.text) + "</div>" : '<button class="btn btn-soft btn-block" id="go-gr">اكتب حاجة بشكر عليها</button>') + "</div>" +
+      '<div class="sec-title">أقرب مواعيد</div>' + datesHtml;
+
+    var chips = $("#chips");
+    chips.innerHTML = PRESETS.map(function (p) {
+      return '<button class="chip' + (S.profile.status_text === p ? " on" : "") + '">' + esc(p) + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(chips.children, function (b) {
+      b.addEventListener("click", function () { setStatus(b.textContent); });
+    });
     $("#status-set").addEventListener("click", function () { setStatus($("#status-custom").value); });
     $("#status-custom").addEventListener("keydown", function (e) { if (e.key === "Enter") setStatus(e.target.value); });
-    renderChips();
-    $$(".sheet").forEach(function (sh) {
-      sh.addEventListener("click", function (e) { if (e.target === sh) sh.hidden = true; });
+
+    var mc = $("#mood-chips");
+    mc.innerHTML = MOODS.map(function (o) {
+      var v = o.k + " " + o.t;
+      return '<button class="chip' + (moodMine === v ? " on" : "") + '" data-m="' + esc(v) + '">' + o.k + " " + esc(o.t) + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(mc.children, function (b) {
+      b.addEventListener("click", function () { setMood(b.getAttribute("data-m")); });
+    });
+
+    var gq = $("#go-q"); if (gq) gq.addEventListener("click", function () { go("question"); });
+    var ggr = $("#go-gr"); if (ggr) ggr.addEventListener("click", function () { go("gratitude"); });
+    var gcd = $("#go-cd"); if (gcd) gcd.addEventListener("click", function () { go("countdown"); });
+  }
+
+  async function setStatus(text) {
+    var t = (text || "").trim();
+    if (!t) return toast("اكتب حاجة الأول");
+    var now = new Date().toISOString();
+    var r = await sb.from("profiles").update({ status_text: t, status_at: now }).eq("id", S.user.id);
+    if (r.error) return toast("مش اتحفظ: " + r.error.message);
+    S.profile.status_text = t; S.profile.status_at = now;
+    toast("حالتك بقت: " + t);
+    refresh();
+  }
+  async function setMood(v) {
+    var r = await sb.from("moods").upsert({ couple_id: S.couple.id, user_id: S.user.id, day: todayKey(), mood: v }, { onConflict: "couple_id,user_id,day" });
+    if (r.error) return toast("مش اتحفظ: " + r.error.message);
+    refresh();
+  }
+
+  async function renderHub() {
+    var items = await sb.from("items").select("kind,done").eq("couple_id", S.couple.id);
+    var counts = {};
+    (items.data || []).forEach(function (it) {
+      counts[it.kind] = counts[it.kind] || { total: 0, open: 0 };
+      counts[it.kind].total++;
+      if (!it.done) counts[it.kind].open++;
+    });
+    var notes = await sb.from("notes").select("id", { count: "exact", head: true }).eq("couple_id", S.couple.id);
+    var photos = await sb.from("photos").select("id", { count: "exact", head: true }).eq("couple_id", S.couple.id);
+    function cnt(k) { var c = counts[k]; return c ? (c.open ? c.open + " مفتوح" : c.total + " عنصر") : "فاضية"; }
+    function tile(ico, title, sub, nav, kind) {
+      return '<button class="tile" data-nav2="' + nav + '"' + (kind ? ' data-kind="' + kind + '"' : "") + ">" +
+        '<div class="ico">' + ico + '</div><div class="tt">' + esc(title) + '</div><div class="ts">' + esc(sub) + "</div></button>";
+    }
+    var tiles =
+      tile("💬", "حالتي دلوقتي", S.profile.status_text || "مش محدد", "status") +
+      tile("🙂", "مزاج اليوم", "مزاجك ومزاجه", "mood") +
+      tile("❓", "سؤال اليوم", "سؤال كل يوم", "question") +
+      tile("🤍", "امتنان", "شكراً على…", "gratitude") +
+      tile("✅", "قايمة مشتركة", cnt("todo"), "items", "todo") +
+      tile("📝", "ملاحظات", (notes.count || 0) + " ملاحظة", "notes") +
+      tile("📷", "ألبوم الصور", (photos.count || 0) + " صورة", "album") +
+      tile("⏰", "مواعيد وتذكيرات", cnt("dates"), "items", "dates") +
+      tile("🎯", "أهدافنا", cnt("goals"), "items", "goals") +
+      tile("📸", "ذكرياتنا", cnt("memories"), "items", "memories") +
+      tile("🧠", "كويز عن بعض", "أسئلة عن بعض", "quiz") +
+      tile("🌱", "حاجات عايزين نعملها", cnt("wish"), "items", "wish") +
+      tile("🎬", "أفلام ومسلسلات", cnt("watch"), "items", "watch") +
+      tile("🗓️", "خطة الأسبوع", cnt("week"), "items", "week") +
+      tile("💗", "يومنا المهم", S.couple.important_date ? fmtDate(S.couple.important_date) : "حدد التاريخ", "countdown");
+    $("#page").innerHTML = '<div class="grid">' + tiles + "</div>";
+    $$("#page .tile").forEach(function (b) {
+      b.addEventListener("click", function () { go(b.getAttribute("data-nav2"), b.getAttribute("data-kind")); });
     });
   }
 
-  function switchView(name) {
-    S.view = name;
-    $$(".view").forEach(function (v) { v.classList.toggle("active", v.id === "view-" + name); });
-    $$(".tab").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-view") === name); });
-    if (name === "chat") loadChat();
-    if (name === "list") loadList();
-    if (name === "notes") loadNotes();
-    if (name === "album") loadPhotos();
-    if (name === "home") { loadQuestion(); loadCouple().then(function () { renderCountdown(); renderStatus(); }); }
-  }
-
-  /* ---------------- chat ---------------- */
-  async function loadChat() {
-    var r = await sb.from("messages").select("id,user_id,body,created_at").eq("couple_id", S.couple.id).order("created_at", { ascending: true }).limit(300);
-    if (r.error) { console.warn(r.error.message); return; }
-    var rows = r.data || [];
-    var html = "", lastDay = "";
-    rows.forEach(function (m) {
-      var dk = new Date(m.created_at).toDateString();
-      if (dk !== lastDay) { lastDay = dk; html += '<div class="day-sep">' + esc(fmtDay(m.created_at)) + "</div>"; }
-      html += '<div class="bubble ' + (m.user_id === S.user.id ? "me" : "") + '">' + esc(m.body) +
-        '<span class="t">' + esc(fmtTime(m.created_at)) + "</span></div>";
-    });
-    if (!rows.length) html = '<p class="muted small center" style="margin-top:30px">لسه مفيش رسايل بينكم. ابدأ انت</p>';
-    $("#chat-list").innerHTML = html;
-    if (S.view === "chat") window.scrollTo(0, document.body.scrollHeight);
-  }
-  async function sendMsg() {
-    var input = $("#chat-input");
-    var body = input.value.trim();
-    if (!body) return;
-    input.value = "";
-    var r = await sb.from("messages").insert({ couple_id: S.couple.id, user_id: S.user.id, body: body });
-    if (r.error) { toast("الرسالة مكتبتش: " + r.error.message); input.value = body; return; }
-    loadChat();
-  }
-
-  /* ---------------- list ---------------- */
-  async function loadList() {
-    var r = await sb.from("list_items").select("id,text,done,created_at").eq("couple_id", S.couple.id).order("created_at", { ascending: false }).limit(200);
-    if (r.error) { console.warn(r.error.message); return; }
+  async function renderItems(kind) {
+    var cfg = KINDS[kind];
+    var r = await sb.from("items").select("*").eq("couple_id", S.couple.id).eq("kind", kind).order("created_at", { ascending: false }).limit(200);
     var rows = (r.data || []).slice().sort(function (a, b) { return (a.done ? 1 : 0) - (b.done ? 1 : 0); });
-    var box = $("#list-items");
-    if (!rows.length) { box.innerHTML = '<p class="muted small center" style="margin-top:24px">القايمة فاضية. ضيف أول حاجة 👇</p>'; return; }
-    box.innerHTML = rows.map(function (it) {
-      return '<div class="item ' + (it.done ? "done" : "") + '" data-id="' + it.id + '">' +
-        '<button class="check" data-act="toggle">' + (it.done ? "✓" : "") + "</button>" +
-        '<div class="txt">' + esc(it.text) + "</div>" +
-        '<button class="del" data-act="del">×</button></div>';
-    }).join("");
-    $$("#list-items .item").forEach(function (el) {
-      var id = Number(el.getAttribute("data-id"));
-      var item = rows.find(function (x) { return x.id === id; });
-      el.querySelector('[data-act="toggle"]').addEventListener("click", async function () {
-        await sb.from("list_items").update({ done: !item.done }).eq("id", id);
-        loadList();
-      });
-      el.querySelector('[data-act="del"]').addEventListener("click", async function () {
-        await sb.from("list_items").delete().eq("id", id);
-        loadList();
+    var list = rows.length ? '<div class="list">' + rows.map(function (it) {
+      var meta = [];
+      if (it.due_date) meta.push(fmtDate(it.due_date));
+      if (cfg.progress) meta.push(it.progress + "%");
+      var right = cfg.check
+        ? '<button class="tick" data-tick="' + it.id + '">' + (it.done ? "✓" : "") + "</button>"
+        : '<span style="font-size:15px">🎯</span>';
+      return '<div class="li ' + (it.done ? "done" : "") + '" data-id="' + it.id + '">' + right +
+        '<div class="txt"><div class="tt">' + esc(it.title) + "</div>" +
+        (meta.length ? '<div class="ts">' + esc(meta.join(" · ")) + "</div>" : "") +
+        (cfg.progress ? '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, it.progress)) + '%"></i></div>' : "") +
+        "</div>" + '<button class="xbtn" data-del="' + it.id + '">×</button></div>';
+    }).join("") + "</div>" : '<div class="card empty">لسه مفيش حاجة هنا</div>';
+
+    $("#page").innerHTML = list +
+      '<div class="addbar"><input id="item-input" type="text" maxlength="120" placeholder="' + esc(cfg.ph) + '">' +
+      (cfg.date ? '<input id="item-date" type="date" style="max-width:130px;background:#fff">' : "") +
+      '<button class="round" id="item-add">+</button></div>';
+
+    $("#item-add").addEventListener("click", function () { addItem(kind); });
+    $("#item-input").addEventListener("keydown", function (e) { if (e.key === "Enter") addItem(kind); });
+    $$("#page [data-tick]").forEach(function (b) {
+      b.addEventListener("click", async function (ev) {
+        ev.stopPropagation();
+        var id = Number(b.getAttribute("data-tick"));
+        var row = rows.find(function (x) { return x.id === id; });
+        await sb.from("items").update({ done: !row.done, updated_at: new Date().toISOString() }).eq("id", id);
+        refresh();
       });
     });
+    $$("#page [data-del]").forEach(function (b) {
+      b.addEventListener("click", async function (ev) {
+        ev.stopPropagation();
+        await sb.from("items").delete().eq("id", Number(b.getAttribute("data-del")));
+        refresh();
+      });
+    });
+    if (cfg.progress) {
+      $$("#page .li").forEach(function (el) {
+        el.addEventListener("click", function () {
+          var id = Number(el.getAttribute("data-id"));
+          openEdit(rows.find(function (x) { return x.id === id; }), kind);
+        });
+      });
+    }
   }
-  async function addItem() {
-    var input = $("#list-input");
-    var text = input.value.trim();
-    if (!text) return;
-    input.value = "";
-    var r = await sb.from("list_items").insert({ couple_id: S.couple.id, text: text, created_by: S.user.id });
-    if (r.error) { toast("مش اتضافت: " + r.error.message); input.value = text; return; }
-    loadList();
+  async function addItem(kind) {
+    var input = $("#item-input"), v = input.value.trim();
+    if (!v) return;
+    var body = { couple_id: S.couple.id, kind: kind, title: v, created_by: S.user.id };
+    var dEl = $("#item-date");
+    if (dEl && dEl.value) body.due_date = dEl.value;
+    var r = await sb.from("items").insert(body);
+    if (r.error) return toast("مش اتضافت: " + r.error.message);
+    input.value = ""; if (dEl) dEl.value = "";
+    refresh();
+  }
+  function openEdit(it, kind) {
+    var cfg = KINDS[kind];
+    var html = '<div class="sheet" id="edit-sheet"><div class="sheet-body">' +
+      '<div class="sheet-head"><span></span><strong>' + esc(cfg.t) + '</strong><button class="btn btn-link" id="edit-close">تم</button></div>' +
+      '<label class="field"><span>الاسم</span><input id="edit-title" type="text" value="' + esc(it.title) + '"></label>';
+    if (cfg.date) html += '<label class="field"><span>التاريخ</span><input id="edit-date" type="date" value="' + (it.due_date || "") + '"></label>';
+    if (cfg.progress) html += '<label class="field"><span>التقدم: <b id="pv">' + it.progress + '%</b></span><input id="edit-prog" type="range" min="0" max="100" step="5" value="' + it.progress + '"></label>';
+    html += '<button class="btn btn-primary btn-block" id="edit-save">حفظ</button></div></div>';
+    var div = document.createElement("div");
+    div.innerHTML = html;
+    document.body.appendChild(div.firstChild);
+    var sheet = $("#edit-sheet");
+    var prog = $("#edit-prog");
+    if (prog) prog.addEventListener("input", function () { $("#pv").textContent = prog.value + "%"; });
+    $("#edit-close").addEventListener("click", function () { sheet.remove(); });
+    sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.remove(); });
+    $("#edit-save").addEventListener("click", async function () {
+      var upd = { title: $("#edit-title").value.trim() || it.title, updated_at: new Date().toISOString() };
+      var d = $("#edit-date"); if (d) upd.due_date = d.value || null;
+      if (prog) upd.progress = Number(prog.value);
+      var r = await sb.from("items").update(upd).eq("id", it.id);
+      if (r.error) return toast("مش اتحفظ: " + r.error.message);
+      sheet.remove(); refresh();
+    });
   }
 
-  /* ---------------- notes ---------------- */
-  async function loadNotes() {
-    var r = await sb.from("notes").select("id,title,body,updated_at").eq("couple_id", S.couple.id).order("updated_at", { ascending: false }).limit(100);
-    if (r.error) { console.warn(r.error.message); return; }
-    var rows = r.data || [];
-    var box = $("#notes-list");
-    if (!rows.length) { box.innerHTML = '<p class="muted small center" style="margin-top:24px">مفيش ملاحظات لسه.</p>'; return; }
-    box.innerHTML = rows.map(function (n) {
-      return '<div class="note" data-id="' + n.id + '"><h3>' + esc(n.title || "بدون عنوان") + "</h3><p>" +
-        esc(n.body || "") + "</p></div>";
+  function renderStatusPage() {
+    $("#page").innerHTML = '<div class="card"><div class="cd-label">أنا دلوقتي</div>' +
+      '<div class="status-big">' + (S.profile.status_text ? esc(S.profile.status_text) : "مش محدد") + "</div>" +
+      '<div class="chips" id="chips"></div>' +
+      '<div class="inline-add"><input id="status-custom" type="text" maxlength="60" placeholder="أو اكتب حاجة تانية…">' +
+      '<button class="btn btn-primary btn-sm" id="status-set">حدد</button></div></div>' +
+      '<div class="card tight"><div class="row between"><span class="muted small">' + esc((S.partner && S.partner.display_name) || "شريكك") + " دلوقتي</span><span>" + statusLine() + "</span></div></div>";
+    var chips = $("#chips");
+    chips.innerHTML = PRESETS.map(function (p) { return '<button class="chip' + (S.profile.status_text === p ? " on" : "") + '">' + esc(p) + "</button>"; }).join("");
+    Array.prototype.forEach.call(chips.children, function (b) { b.addEventListener("click", function () { setStatus(b.textContent); }); });
+    $("#status-set").addEventListener("click", function () { setStatus($("#status-custom").value); });
+  }
+
+  async function renderMoodPage() {
+    var m = await moodsToday();
+    var mine = m.mine ? m.mine.mood : "";
+    $("#page").innerHTML = '<div class="card"><div class="cd-label">مزاجي النهاردة</div>' +
+      '<div class="status-big">' + (mine ? esc(mine) : "لسه محددتش") + "</div>" +
+      '<div class="chips" id="mood-chips"></div></div>' +
+      '<div class="card tight"><div class="row between"><span class="muted small">' + esc((S.partner && S.partner.display_name) || "شريكك") + "</span>" +
+      '<span>' + (m.theirs ? esc(m.theirs.mood) : '<span class="muted">لسه محددش</span>') + "</span></div></div>";
+    var mc = $("#mood-chips");
+    mc.innerHTML = MOODS.map(function (o) {
+      var v = o.k + " " + o.t;
+      return '<button class="chip' + (mine === v ? " on" : "") + '" data-m="' + esc(v) + '">' + o.k + " " + esc(o.t) + "</button>";
     }).join("");
-    $$("#notes-list .note").forEach(function (el) {
-      var id = Number(el.getAttribute("data-id"));
-      el.addEventListener("click", function () {
-        var n = rows.find(function (x) { return x.id === id; });
-        openNote(n);
+    Array.prototype.forEach.call(mc.children, function (b) { b.addEventListener("click", function () { setMood(b.getAttribute("data-m")); }); });
+  }
+
+  async function renderQuestionPage() {
+    var q = pick(QUESTIONS);
+    var r = await sb.from("daily_answers").select("user_id,answer").eq("couple_id", S.couple.id).eq("day", todayKey());
+    var rows = r.data || [];
+    var mine = rows.find(function (x) { return x.user_id === S.user.id; });
+    var theirs = rows.find(function (x) { return x.user_id !== S.user.id; });
+    var html = '<div class="card"><div class="cd-label">سؤال النهاردة</div><div style="font-weight:600;font-size:17px;margin-bottom:12px">' + esc(q) + "</div>";
+    if (!mine) {
+      html += '<textarea id="q-input" rows="3" placeholder="اكتب إجابتك…"></textarea><button class="btn btn-primary btn-block" id="q-save">ابعتها</button>';
+    } else {
+      html += '<div class="muted small">إجابتك</div><div style="margin-bottom:6px">' + esc(mine.answer) + "</div>";
+      html += '<div class="muted small" style="margin-top:12px">' + esc((S.partner && S.partner.display_name) || "شريكك") + "</div>";
+      html += theirs ? "<div>" + esc(theirs.answer) + "</div>" : '<div class="muted">مستنيينه يجاوب…</div>';
+    }
+    html += "</div>";
+    $("#page").innerHTML = html;
+    if (!mine) {
+      $("#q-save").addEventListener("click", async function () {
+        var v = $("#q-input").value.trim();
+        if (!v) return toast("اكتب إجابتك الأول");
+        var res = await sb.from("daily_answers").upsert({ couple_id: S.couple.id, user_id: S.user.id, day: todayKey(), answer: v }, { onConflict: "couple_id,user_id,day" });
+        if (res.error) return toast("مش اتحفظت: " + res.error.message);
+        toast("وصلت"); refresh();
       });
+    }
+  }
+
+  async function renderGratitudePage() {
+    var r = await sb.from("gratitude").select("user_id,text").eq("couple_id", S.couple.id).eq("day", todayKey());
+    var rows = r.data || [];
+    var mine = rows.find(function (x) { return x.user_id === S.user.id; });
+    var theirs = rows.find(function (x) { return x.user_id !== S.user.id; });
+    $("#page").innerHTML = '<div class="card"><div class="cd-label">امتنان النهاردة</div>' +
+      '<div class="muted small" style="margin-bottom:8px">شكراً على…</div>' +
+      '<textarea id="gr-input" rows="3" placeholder="اكتب حاجة بشكر عليها النهاردة">' + (mine ? esc(mine.text) : "") + "</textarea>" +
+      '<button class="btn btn-primary btn-block" id="gr-save">' + (mine ? "تعديل" : "حفظ") + "</button></div>" +
+      '<div class="card tight"><div class="muted small">' + esc((S.partner && S.partner.display_name) || "شريكك") + "</div>" +
+      (theirs ? "<div>" + esc(theirs.text) + "</div>" : '<div class="muted">لسه مكتبش حاجة</div>') + "</div>";
+    $("#gr-save").addEventListener("click", async function () {
+      var v = $("#gr-input").value.trim();
+      if (!v) return toast("اكتب حاجة");
+      var res = await sb.from("gratitude").upsert({ couple_id: S.couple.id, user_id: S.user.id, day: todayKey(), text: v }, { onConflict: "couple_id,user_id,day" });
+      if (res.error) return toast("مش اتحفظ: " + res.error.message);
+      toast("اتحفظ"); refresh();
     });
   }
-  function openNote(n) {
-    S.noteId = n.id;
-    $("#note-title").value = n.title || "";
-    $("#note-body").value = n.body || "";
-    $("#sheet-note").hidden = false;
+
+  async function renderNotes() {
+    var r = await sb.from("notes").select("id,title,body,updated_at").eq("couple_id", S.couple.id).order("updated_at", { ascending: false }).limit(100);
+    var rows = r.data || [];
+    var list = rows.length ? '<div class="list">' + rows.map(function (n) {
+      return '<div class="li" data-note="' + n.id + '"><div class="txt"><div class="tt">' + esc(n.title || "بدون عنوان") + "</div>" +
+        '<div class="ts">' + esc((n.body || "").slice(0, 80)) + "</div></div>" +
+        '<button class="xbtn" data-ndel="' + n.id + '">×</button></div>';
+    }).join("") + "</div>" : '<div class="card empty">مفيش ملاحظات لسه</div>';
+    $("#page").innerHTML = list + '<div class="addbar"><input id="note-new" type="text" placeholder="ملاحظة جديدة…"><button class="round" id="note-add">+</button></div>';
+    $("#note-add").addEventListener("click", newNote);
+    $("#note-new").addEventListener("keydown", function (e) { if (e.key === "Enter") newNote(); });
+    $$("#page [data-note]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        openNote(rows.find(function (x) { return x.id === Number(el.getAttribute("data-note")); }));
+      });
+    });
+    $$("#page [data-ndel]").forEach(function (b) {
+      b.addEventListener("click", async function (ev) {
+        ev.stopPropagation();
+        await sb.from("notes").delete().eq("id", Number(b.getAttribute("data-ndel")));
+        refresh();
+      });
+    });
   }
   async function newNote() {
-    var r = await sb.from("notes").insert({ couple_id: S.couple.id, title: "", body: "", created_by: S.user.id }).select().single();
-    if (r.error) { toast("مش اتعملت: " + r.error.message); return; }
-    openNote(r.data);
+    var t = $("#note-new").value.trim();
+    if (!t) return;
+    var r = await sb.from("notes").insert({ couple_id: S.couple.id, title: t, body: "", created_by: S.user.id }).select().single();
+    if (r.error) return toast("مش اتعملت: " + r.error.message);
+    refresh(); openNote(r.data);
   }
-  async function saveNote() {
-    if (!S.noteId) return;
-    var r = await sb.from("notes").update({
-      title: $("#note-title").value.trim(),
-      body: $("#note-body").value,
-      updated_at: new Date().toISOString()
-    }).eq("id", S.noteId);
-    if (r.error) { toast("مش اتحفظت: " + r.error.message); return; }
-    $("#sheet-note").hidden = true;
-    toast("اتحفظت");
-    loadNotes();
-  }
-  async function deleteNote() {
-    if (!S.noteId) return;
-    await sb.from("notes").delete().eq("id", S.noteId);
-    $("#sheet-note").hidden = true;
-    S.noteId = null;
-    loadNotes();
+  function openNote(n) {
+    var html = '<div class="sheet" id="note-sheet"><div class="sheet-body">' +
+      '<div class="sheet-head"><button class="btn btn-link" id="note-cancel">إلغاء</button><strong>ملاحظة</strong>' +
+      '<button class="btn btn-link" id="note-save">حفظ</button></div>' +
+      '<input id="note-title" class="note-title" type="text" value="' + esc(n.title) + '" placeholder="عنوان">' +
+      '<textarea id="note-body" class="note-body" placeholder="اكتب هنا…">' + esc(n.body) + "</textarea></div></div>";
+    var d = document.createElement("div"); d.innerHTML = html; document.body.appendChild(d.firstChild);
+    var sheet = $("#note-sheet");
+    $("#note-cancel").addEventListener("click", function () { sheet.remove(); });
+    sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.remove(); });
+    $("#note-save").addEventListener("click", async function () {
+      var r = await sb.from("notes").update({
+        title: $("#note-title").value.trim() || "بدون عنوان",
+        body: $("#note-body").value, updated_at: new Date().toISOString()
+      }).eq("id", n.id);
+      if (r.error) return toast("مش اتحفظ: " + r.error.message);
+      sheet.remove(); toast("اتحفظت"); refresh();
+    });
   }
 
-  /* ---------------- album ---------------- */
   function compress(file) {
     return new Promise(function (resolve) {
       if (!file.type || file.type.indexOf("image/") !== 0 || file.type === "image/gif") return resolve(file);
       createImageBitmap(file).then(function (bmp) {
-        var max = 1600;
-        var scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+        var max = 1600, scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
         var w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
-        var c = document.createElement("canvas");
-        c.width = w; c.height = h;
+        var c = document.createElement("canvas"); c.width = w; c.height = h;
         c.getContext("2d").drawImage(bmp, 0, 0, w, h);
-        c.toBlob(function (blob) { resolve(blob || file); }, "image/jpeg", 0.82);
+        c.toBlob(function (b) { resolve(b || file); }, "image/jpeg", 0.82);
       }).catch(function () { resolve(file); });
     });
   }
-  async function uploadPhoto(e) {
-    var file = e.target.files && e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-    toast("بنرفع الصورة…");
-    var blob = await compress(file);
-    var path = S.couple.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
-    var up = await sb.storage.from("photos").upload(path, blob, { contentType: blob.type || "image/jpeg", upsert: false });
-    if (up.error) { toast("الصورة مش اترفعت: " + up.error.message); return; }
-    var ins = await sb.from("photos").insert({ couple_id: S.couple.id, storage_path: path, created_by: S.user.id });
-    if (ins.error) { toast("مش اتسجلت: " + ins.error.message); return; }
-    loadPhotos();
-  }
-  async function loadPhotos() {
+  async function renderAlbum() {
     var r = await sb.from("photos").select("id,storage_path,created_at").eq("couple_id", S.couple.id).order("created_at", { ascending: false }).limit(60);
-    if (r.error) { console.warn(r.error.message); return; }
     var rows = r.data || [];
-    var grid = $("#album-grid");
-    if (!rows.length) { grid.innerHTML = '<p class="muted small center" style="grid-column:1/-1;margin-top:16px">مفيش صور لسه. ضيف أول صورة 📷</p>'; return; }
     var urls = {};
-    var s = await sb.storage.from("photos").createSignedUrls(rows.map(function (x) { return x.storage_path; }), 3600);
-    (s.data || []).forEach(function (x) { if (x.signedUrl) urls[x.path] = x.signedUrl; });
-    grid.innerHTML = rows.map(function (p) {
-      var u = urls[p.storage_path];
-      return '<figure data-id="' + p.id + '">' + (u ? '<img src="' + u + '" alt="" loading="lazy">' : "") +
-        '<button class="rm" data-act="rm">×</button></figure>';
-    }).join("");
-    $$("#album-grid figure").forEach(function (fg) {
-      var id = Number(fg.getAttribute("data-id"));
-      var row = rows.find(function (x) { return x.id === id; });
-      fg.querySelector('[data-act="rm"]').addEventListener("click", async function (ev) {
+    if (rows.length) {
+      var s = await sb.storage.from("photos").createSignedUrls(rows.map(function (x) { return x.storage_path; }), 3600);
+      (s.data || []).forEach(function (x) { if (x.signedUrl) urls[x.path] = x.signedUrl; });
+    }
+    var grid = rows.length ? '<div class="album">' + rows.map(function (p) {
+      return '<figure data-id="' + p.id + '">' + (urls[p.storage_path] ? '<img src="' + urls[p.storage_path] + '" alt="" loading="lazy">' : "") +
+        '<button class="rm" data-rm="' + p.id + '">×</button></figure>';
+    }).join("") + "</div>" : '<div class="card empty">مفيش صور لسه</div>';
+    $("#page").innerHTML = '<label class="btn btn-primary btn-block upload">ضيف صورة<input id="photo-input" type="file" accept="image/*" hidden></label>' + grid;
+    $("#photo-input").addEventListener("change", async function (e) {
+      var file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      toast("بنرفع الصورة…");
+      var blob = await compress(file);
+      var path = S.couple.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
+      var up = await sb.storage.from("photos").upload(path, blob, { contentType: blob.type || "image/jpeg", upsert: false });
+      if (up.error) return toast("مش اترفعت: " + up.error.message);
+      var ins = await sb.from("photos").insert({ couple_id: S.couple.id, storage_path: path, created_by: S.user.id });
+      if (ins.error) return toast("مش اتسجلت: " + ins.error.message);
+      refresh();
+    });
+    $$("#page [data-rm]").forEach(function (b) {
+      b.addEventListener("click", async function (ev) {
         ev.stopPropagation();
+        var id = Number(b.getAttribute("data-rm"));
+        var row = rows.find(function (x) { return x.id === id; });
         await sb.storage.from("photos").remove([row.storage_path]);
         await sb.from("photos").delete().eq("id", id);
-        loadPhotos();
+        refresh();
       });
     });
   }
 
-  /* ---------------- daily question ---------------- */
-  async function loadQuestion() {
-    $("#q-text").textContent = qOfDay();
-    var day = todayKey();
-    var r = await sb.from("daily_answers").select("user_id,answer").eq("couple_id", S.couple.id).eq("day", day);
-    if (r.error) { console.warn(r.error.message); return; }
+  function renderCountdownPage() {
+    var d = S.couple.important_date ? daysTo(S.couple.important_date) : null;
+    $("#page").innerHTML = '<div class="card hero center">' +
+      '<div class="cd-label">' + esc(S.couple.important_label || "يومنا") + "</div>" +
+      (d === null ? '<div class="muted">لسه محددناش</div>'
+        : '<div class="cd-num">' + Math.abs(d) + '</div><div class="muted small">' + (d >= 0 ? "يوم فاضل" : "يوم عدّى") + "</div>" +
+          '<div class="muted small" style="margin-top:6px">' + esc(fmtDate(S.couple.important_date)) + "</div>") + "</div>" +
+      '<div class="card"><label class="field"><span>اسم اليوم</span><input id="cd-label-in" type="text" value="' + esc(S.couple.important_label || "") + '" placeholder="عيد جوازنا / أول يوم"></label>' +
+      '<label class="field"><span>التاريخ</span><input id="cd-date-in" type="date" value="' + (S.couple.important_date || "") + '"></label>' +
+      '<button class="btn btn-primary btn-block" id="cd-save">حفظ</button></div>';
+    $("#cd-save").addEventListener("click", async function () {
+      var dv = $("#cd-date-in").value;
+      if (!dv) return toast("اختار التاريخ");
+      var r = await sb.rpc("set_important_date", { p_date: dv, p_label: $("#cd-label-in").value.trim() || "يومنا" });
+      if (r.error) return toast("مش اتحفظ: " + r.error.message);
+      await loadCouple(); toast("اتحفظ"); refresh();
+    });
+  }
+
+  async function renderQuiz() {
+    var round = dayIndex();
+    var qi = ((round % QUIZ.length) + QUIZ.length) % QUIZ.length;
+    var r = await sb.from("quiz_answers").select("answerer,answer").eq("couple_id", S.couple.id).eq("round", round).eq("q_idx", qi);
     var rows = r.data || [];
-    var mine = rows.find(function (a) { return a.user_id === S.user.id; });
-    var theirs = rows.find(function (a) { return a.user_id !== S.user.id; });
-    var box = $("#q-answer-box"), res = $("#q-results"), wait = $("#q-wait");
+    var mine = rows.find(function (x) { return x.answerer === S.user.id; });
+    var theirs = rows.find(function (x) { return x.answerer !== S.user.id; });
+    var who = (S.partner && S.partner.display_name) || "شريكك";
+    var html = '<div class="card"><div class="cd-label">سؤال النهاردة عن ' + esc(who) + '</div>' +
+      '<div style="font-weight:600;font-size:17px;margin-bottom:12px">' + esc(QUIZ[qi]) + "</div>";
     if (!mine) {
-      box.hidden = false; res.hidden = true; wait.hidden = true;
-      $("#q-input").value = "";
+      html += '<textarea id="qz-input" rows="3" placeholder="اكتب إجابتك عنه…"></textarea><button class="btn btn-primary btn-block" id="qz-save">ابعتها</button>';
     } else {
-      box.hidden = true;
-      $("#q-mine").textContent = mine.answer;
-      $("#q-theirs-who").textContent = (S.partner && S.partner.display_name) || "شريكك";
-      if (theirs) {
-        $("#q-theirs").textContent = theirs.answer;
-        res.hidden = false; wait.hidden = true;
-      } else {
-        res.hidden = false; wait.hidden = false;
-        $("#q-theirs").textContent = "…";
-      }
+      html += '<div class="muted small">إجابتك</div><div style="margin-bottom:8px">' + esc(mine.answer) + "</div>";
+      html += '<div class="muted small" style="margin-top:10px">إجابته عنك</div>';
+      html += theirs ? "<div>" + esc(theirs.answer) + "</div>" : '<div class="muted">مستنيينه يجاوب…</div>';
+    }
+    html += "</div>";
+    $("#page").innerHTML = html;
+    if (!mine) {
+      $("#qz-save").addEventListener("click", async function () {
+        var v = $("#qz-input").value.trim();
+        if (!v) return toast("اكتب إجابتك");
+        var res = await sb.from("quiz_answers").upsert({ couple_id: S.couple.id, round: round, q_idx: qi, answerer: S.user.id, answer: v }, { onConflict: "couple_id,answerer,round,q_idx" });
+        if (res.error) return toast("مش اتحفظ: " + res.error.message);
+        refresh();
+      });
     }
   }
-  async function saveAnswer() {
-    var v = $("#q-input").value.trim();
-    if (!v) { toast("اكتب إجابتك الأول"); return; }
-    var r = await sb.from("daily_answers").upsert({
-      couple_id: S.couple.id, user_id: S.user.id, day: todayKey(), answer: v
-    }, { onConflict: "couple_id,user_id,day" });
-    if (r.error) { toast("مش اتحفظت: " + r.error.message); return; }
-    toast("إجابتك وصلت");
-    loadQuestion();
+
+  async function renderMe() {
+    var counts = await sb.from("items").select("id", { count: "exact", head: true }).eq("couple_id", S.couple.id);
+    $("#page").innerHTML =
+      '<div class="card center"><div class="avatar" style="margin:0 auto 10px;width:52px;height:52px;border-radius:18px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:20px">' + esc((S.profile.display_name || "؟").charAt(0)) + "</div>" +
+      "<h2>" + esc(S.profile.display_name || "") + "</h2>" +
+      '<div class="muted small">مربوط مع ' + esc((S.partner && S.partner.display_name) || "شريكك") + "</div></div>" +
+      '<div class="list">' +
+        '<div class="li"><div class="txt"><div class="tt">كود الربط</div></div><span class="big-code small">' + esc(S.couple.invite_code) + "</span></div>" +
+        '<div class="li" id="me-cd"><div class="txt"><div class="tt">يومنا المهم</div><div class="ts">' +
+          (S.couple.important_date ? esc(fmtDate(S.couple.important_date)) : "لسه محددناش") + "</div></div></div>" +
+        '<div class="li"><div class="txt"><div class="tt">عناصر مشتركة</div></div><span class="muted">' + (counts.count || 0) + "</span></div>" +
+      "</div>" +
+      '<div class="card"><div class="muted small">مفيش لوكيشن في التطبيق ده خالص: لا GPS ولا خرائط ولا إحداثيات.</div></div>' +
+      '<button class="btn btn-danger btn-block" id="me-out">خروج</button>';
+    $("#me-cd").addEventListener("click", function () { go("countdown"); });
+    $("#me-out").addEventListener("click", doSignOut);
   }
 
-  /* ---------------- countdown ---------------- */
-  function renderCountdown() {
-    var c = S.couple;
-    $("#cd-label").textContent = (c && c.important_label) || "يومنا";
-    if (!c || !c.important_date) {
-      $("#cd-num").textContent = "—";
-      $("#cd-unit").textContent = "يوم";
-      $("#cd-date").textContent = "لسه محددناش التاريخ";
-      return;
-    }
-    var parts = c.important_date.split("-").map(Number);
-    var target = new Date(parts[0], parts[1] - 1, parts[2]);
-    var today = new Date(); today.setHours(0, 0, 0, 0);
-    var diff = Math.round((target - today) / 86400000);
-    $("#cd-num").textContent = Math.abs(diff);
-    $("#cd-unit").textContent = diff >= 0 ? "يوم فاضل" : "يوم عدّى";
-    $("#cd-date").textContent = target.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
-  }
-
-  /* ---------------- settings ---------------- */
   async function saveName() {
     var v = $("#set-name").value.trim();
     if (!v) return;
     var r = await sb.rpc("set_display_name", { p_name: v });
-    if (r.error) { toast("مش اتحفظ: " + r.error.message); return; }
-    S.profile.display_name = v;
-    toast("اتحفظ");
+    if (r.error) return toast("مش اتحفظ: " + r.error.message);
+    S.profile.display_name = v; toast("اتحفظ"); refresh();
   }
   async function saveDate() {
-    var d = $("#set-date").value;
-    var label = $("#set-date-label").value.trim();
-    if (!d) { toast("اختار التاريخ"); return; }
+    var d = $("#set-date").value, label = $("#set-date-label").value.trim();
+    if (!d) return toast("اختار التاريخ");
     var r = await sb.rpc("set_important_date", { p_date: d, p_label: label || "يومنا" });
-    if (r.error) { toast("مش اتحفظ: " + r.error.message); return; }
-    await loadCouple();
-    renderCountdown();
-    toast("اتحفظ");
+    if (r.error) return toast("مش اتحفظ: " + r.error.message);
+    await loadCouple(); toast("اتحفظ"); refresh();
   }
 
-  /* ---------------- status (what I am doing now) ---------------- */
-  function renderChips() {
-    var box = $("#status-chips");
-    box.innerHTML = PRESETS.map(function (p) { return '<button class="chip" type="button">' + esc(p) + "</button>"; }).join("");
-    Array.prototype.forEach.call(box.children, function (b) {
-      b.addEventListener("click", function () { setStatus(b.textContent); });
-    });
-  }
-  async function setStatus(text) {
-    var t = (text || "").trim();
-    if (!t) { toast("اكتب حاجة الأول"); return; }
-    var now = new Date().toISOString();
-    var r = await sb.from("profiles").update({ status_text: t, status_at: now }).eq("id", S.user.id);
-    if (r.error) { toast("مش اتحفظ: " + r.error.message); return; }
-    S.profile.status_text = t;
-    S.profile.status_at = now;
-    $("#status-custom").value = "";
-    renderStatus();
-    toast("حالتك بقت: " + t);
-  }
-  function renderStatus() {
-    var me = S.profile || {};
-    var mine = me.status_text || "";
-    $("#my-status").textContent = mine || "لسه محددتش";
-    $("#my-status-time").textContent = mine && me.status_at ? "من " + fmtTime(me.status_at) : "";
-    var p = S.partner || {};
-    $("#partner-status-label").textContent = (p.display_name || "شريكك") + " دلوقتي";
-    $("#partner-status").textContent = p.status_text || "مش محدد";
-    $("#partner-status-time").textContent = p.status_text && p.status_at ? "من " + fmtTime(p.status_at) : "";
-  }
-
-  /* ---------------- realtime ---------------- */
   function subscribe() {
     if (S.ch) { try { sb.removeChannel(S.ch); } catch (e) {} S.ch = null; }
     var cid = S.couple.id;
     var ch = sb.channel("bina-" + cid);
-    ch.on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: "couple_id=eq." + cid }, function () { if (S.view === "chat") loadChat(); });
-    ch.on("postgres_changes", { event: "*", schema: "public", table: "list_items", filter: "couple_id=eq." + cid }, function () { if (S.view === "list") loadList(); });
-    ch.on("postgres_changes", { event: "*", schema: "public", table: "notes", filter: "couple_id=eq." + cid }, function () { if (S.view === "notes") loadNotes(); });
-    ch.on("postgres_changes", { event: "*", schema: "public", table: "photos", filter: "couple_id=eq." + cid }, function () { if (S.view === "album") loadPhotos(); });
-    ch.on("postgres_changes", { event: "*", schema: "public", table: "daily_answers", filter: "couple_id=eq." + cid }, function () { loadQuestion(); });
+    ["items", "notes", "photos", "daily_answers", "gratitude", "moods", "quiz_answers"].forEach(function (t) {
+      ch.on("postgres_changes", { event: "*", schema: "public", table: t, filter: "couple_id=eq." + cid }, function () { refresh(); });
+    });
     ch.on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles", filter: "couple_id=eq." + cid }, function () {
-      loadCouple().then(renderStatus);
+      loadCouple().then(function () { refresh(); });
     });
     ch.on("postgres_changes", { event: "UPDATE", schema: "public", table: "couples", filter: "id=eq." + cid }, function () {
-      loadCouple().then(renderCountdown);
+      loadCouple().then(function () { refresh(); });
     });
     ch.subscribe();
     S.ch = ch;
   }
 
-  /* ---------------- boot ---------------- */
   sb.auth.onAuthStateChange(function (evt, session) {
-    if (evt === "SIGNED_OUT" || !session) {
-      if (S.bound) { clearInterval(S.poll); showScreen("screen-auth"); }
-    }
+    if ((evt === "SIGNED_OUT" || !session) && S.bound) { clearInterval(S.poll); showScreen("screen-auth"); }
   });
-
   (async function boot() {
     var s = await sb.auth.getSession();
-    if (s.data && s.data.session) { await afterLogin(); }
-    else { showScreen("screen-auth"); }
-
+    if (s.data && s.data.session) await afterLogin(); else showScreen("screen-auth");
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js").catch(function () {});
-      });
+      window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });
     }
   })();
 })();
