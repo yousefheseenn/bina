@@ -884,7 +884,7 @@
       '<div class="list">' +
         '<div class="li"><div class="txt"><div class="tt">كود الربط</div><div class="ts">ابعته لشريكك يدخله عند الربط</div></div>' +
           '<div class="row" style="gap:8px;align-items:center"><span class="big-code small">' + esc(S.couple.invite_code) + "</span>" +
-          '<button class="btn btn-soft btn-sm" id="me-copy">انسخ</button></div></div>" +
+          '<button class="btn btn-soft btn-sm" id="me-copy">انسخ</button></div></div>' +
         '<div class="li" id="me-cd"><div class="txt"><div class="tt">يومنا المهم</div><div class="ts">' +
           (S.couple.important_date ? esc(fmtDate(S.couple.important_date)) : "لسه محددناش") + "</div></div></div>" +
         '<div class="li"><div class="txt"><div class="tt">عناصر مشتركة</div></div><span class="muted">' + (counts.count || 0) + "</span></div>" +
