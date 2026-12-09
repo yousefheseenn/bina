@@ -386,3 +386,5 @@ html{scroll-behavior:smooth}
 .pgrid{margin-top:10px}
 .piggy-hero{padding:24px 18px}
 .piggy-num{font-size:34px;font-weight:700;color:var(--accent);margin-top:6px;letter-spacing:-.5px;line-height:1.2}
+.pg-count{font-size:14px;font-weight:650;color:var(--ink);white-space:nowrap}
+.bell-dot[hidden]{display:none!important}
