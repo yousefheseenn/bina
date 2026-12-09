@@ -587,19 +587,17 @@
       "</div>";
 
     $("#page").innerHTML =
+      duoHtml +
       (togetherText() ? '<div class="hello">' + togetherText() + "</div>" : "") +
+      nudgeHtml +
       focusHtml +
       wirdHtml +
       ayahCard +
       duaCard +
-      nudgeHtml +
-      '<div class="sec-title">حواليكم</div>' +
-      duoHtml +
-      chipsHtml +
-      dayHtml +
-      cd +
-      memHtml +
-      '<div class="sec-title">أقرب مواعيد</div>' + datesHtml;
+      '<details class="card more"><summary class="more-sum">حاجات تانية</summary><div class="more-body">' +
+        chipsHtml + dayHtml + cd + memHtml +
+        '<div class="sec-title">أقرب مواعيد</div>' + datesHtml +
+      "</div></details>";
 
     if ($("#go-mem")) $("#go-mem").addEventListener("click", function () { go("album"); });
     if ($("#go-wird")) $("#go-wird").addEventListener("click", function () { go("wird"); });
