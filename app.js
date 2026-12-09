@@ -532,25 +532,38 @@
       return '<button class="tile" data-nav2="' + nav + '"' + (kind ? ' data-kind="' + kind + '"' : "") + ">" +
         '<div class="ico">' + ico + '</div><div class="tt">' + esc(title) + '</div><div class="ts">' + esc(sub) + "</div></button>";
     }
-    var tiles =
-      tile(sIco(S.profile.status_text), "حالتي دلوقتي", sLabel(S.profile.status_text), "status") +
-      tile("🙂", "مزاج اليوم", "مزاجك ومزاجه", "mood") +
-      tile("💭", "سؤال اليوم", "سؤال كل يوم", "question") +
-      tile("🤍", "امتنان", "شكراً على…", "gratitude") +
-      tile("✅", "قايمة مشتركة", cnt("todo"), "items", "todo") +
-      tile("📝", "ملاحظات", (notes.count || 0) ? "فيه " + notes.count + " ملاحظة" : "لسه مفيش ملاحظات", "notes") +
-      tile("📷", "ألبوم الصور", (photos.count || 0) ? "فيه " + photos.count + " صورة" : "لسه مفيش صور", "album") +
-      tile("⏰", "مواعيد وتذكيرات", cnt("dates"), "items", "dates") +
-      tile("🎯", "أهدافنا", cnt("goals"), "items", "goals") +
-      tile("📸", "ذكرياتنا", cnt("memories"), "items", "memories") +
-      tile("🧠", "كويز عن بعض", "أسئلة عن بعض", "quiz") +
-      tile("🌱", "حاجات عايزين نعملها", cnt("wish"), "items", "wish") +
-      tile("🎬", "أفلام ومسلسلات", cnt("watch"), "items", "watch") +
-      tile("🗓️", "خطة الأسبوع", cnt("week"), "items", "week") +
-      tile("💗", "يومنا المهم", S.couple.important_date ? fmtDate(S.couple.important_date) : "حدد التاريخ", "countdown") +
-      tile("📖", "المصحف و وردي", "١١٤ سورة · ورد يومي", "quran") +
-      tile("🤲", "أذكاري", "صباح و مساء و نوم", "adhkar");
-    $("#page").innerHTML = '<div class="grid">' + tiles + "</div>";
+    var groups = [
+      { t: "اليوم", items: [
+        tile(sIco(S.profile.status_text), "حالتي دلوقتي", sLabel(S.profile.status_text), "status"),
+        tile("🙂", "مزاج اليوم", "مزاجك ومزاجه", "mood"),
+        tile("💭", "سؤال اليوم", "سؤال كل يوم", "question"),
+        tile("🤍", "امتنان", "شكراً على…", "gratitude")
+      ] },
+      { t: "بينكم", items: [
+        tile("✅", "قايمة مشتركة", cnt("todo"), "items", "todo"),
+        tile("📝", "ملاحظات", (notes.count || 0) ? "فيه " + notes.count + " ملاحظة" : "لسه مفيش ملاحظات", "notes"),
+        tile("🧠", "كويز عن بعض", "أسئلة عن بعض", "quiz")
+      ] },
+      { t: "ذكريات", items: [
+        tile("📷", "ألبوم الصور", (photos.count || 0) ? "فيه " + photos.count + " صورة" : "لسه مفيش صور", "album"),
+        tile("📸", "ذكرياتنا", cnt("memories"), "items", "memories"),
+        tile("💗", "يومنا المهم", S.couple.important_date ? fmtDate(S.couple.important_date) : "حدد التاريخ", "countdown")
+      ] },
+      { t: "دين", items: [
+        tile("📖", "المصحف و وردي", "١١٤ سورة · ورد يومي", "quran"),
+        tile("🤲", "أذكاري", "صباح و مساء و نوم", "adhkar")
+      ] },
+      { t: "خطط", items: [
+        tile("⏰", "مواعيد وتذكيرات", cnt("dates"), "items", "dates"),
+        tile("🎯", "أهدافنا", cnt("goals"), "items", "goals"),
+        tile("🌱", "حاجات عايزين نعملها", cnt("wish"), "items", "wish"),
+        tile("🎬", "أفلام ومسلسلات", cnt("watch"), "items", "watch"),
+        tile("🗓️", "خطة الأسبوع", cnt("week"), "items", "week")
+      ] }
+    ];
+    $("#page").innerHTML = groups.map(function (g) {
+      return '<div class="sec-title">' + esc(g.t) + '</div><div class="grid">' + g.items.join("") + "</div>";
+    }).join("");
     $$("#page .tile").forEach(function (b) {
       b.addEventListener("click", function () { go(b.getAttribute("data-nav2"), b.getAttribute("data-kind")); });
     });
