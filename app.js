@@ -61,7 +61,14 @@
     var t = $("#toast"); t.textContent = m; t.classList.add("show");
     clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove("show"); }, 2600);
   }
-  function showScreen(id) { $$(".screen").forEach(function (s) { s.classList.toggle("active", s.id === id); }); window.scrollTo(0, 0); }
+  function showScreen(id) { $$(".screen").forEach(function (s) { s.classList.toggle("active", s.id === id); }); var _t = $("#toast"); if (_t) { clearTimeout(_t._t); _t.classList.remove("show"); } window.scrollTo(0, 0); }
+  var _busy = 0;
+  function netOn() { _busy++; var b = $("#loadbar"); if (b) { b.classList.remove("done"); b.classList.add("on"); } }
+  function netOff() { _busy = Math.max(0, _busy - 1); if (_busy) return; var b = $("#loadbar"); if (b) { b.classList.remove("on"); b.classList.add("done"); setTimeout(function () { b.classList.remove("done"); }, 360); } }
+  function skeleton() {
+    return '<div class="sk-card"></div><div class="sk-card short"></div><div class="sk-card"></div>';
+  }
+  function animatePage() { var p = $("#page"); if (!p) return; p.classList.remove("page-in"); void p.offsetWidth; p.classList.add("page-in"); }
   function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
   function todayKey() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function dayIndex() { var d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2024, 0, 1)) / 86400000); }
@@ -151,7 +158,7 @@
     startApp();
   }
   async function loadCouple() {
-    var r = await sb.from("couples").select("id,invite_code,member_a,member_b,important_date,important_label,code_expires_at").eq("id", S.profile.couple_id).maybeSingle();
+    var r = await sb.from("couples").select("id,invite_code,member_a,member_b,important_date,important_label,code_expires_at,created_at").eq("id", S.profile.couple_id).maybeSingle();
     S.couple = r.data || null; S.partner = null;
     if (S.couple) {
       var pid = S.couple.member_a === S.user.id ? S.couple.member_b : S.couple.member_a;
@@ -286,10 +293,19 @@
     $("#back-btn").hidden = (name === "home" || name === "hub" || name === "me");
     $$("#tabbar .tab").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-nav") === name); });
     window.scrollTo(0, 0);
+    var p = $("#page");
+    if (p && !p.classList.contains("page-in")) { p.innerHTML = skeleton(); animatePage(); }
     refresh();
   }
   function refresh() {
     if (!S.couple) { renderPairChoice(); return; }
+    netOn();
+    var p;
+    try { p = refreshPages(); } catch (e) { netOff(); throw e; }
+    if (p && p.then) return p.then(function (r) { animatePage(); netOff(); return r; }, function (e) { animatePage(); netOff(); throw e; });
+    animatePage(); netOff(); return p;
+  }
+  function refreshPages() {
     var n = S.route.name, k = S.route.kind;
     if (n === "home") return renderHome();
     if (n === "hub") return renderHub();
@@ -305,6 +321,13 @@
     if (k) return renderItems(k);
   }
 
+  function togetherDays() {
+    try {
+      if (!S.couple || !S.couple.created_at) return 0;
+      var d = Math.floor((Date.now() - new Date(S.couple.created_at).getTime()) / 86400000) + 1;
+      return d > 1 ? d : 0;
+    } catch (e) { return 0; }
+  }
   function statusLine() {
     var p = S.partner || {};
     if (!p.status_text) return '<span class="muted">مش محدد</span>';
@@ -317,11 +340,14 @@
   }
 
   async function renderHome() {
-    var m = await moodsToday();
-    var dq = await sb.from("daily_answers").select("user_id").eq("couple_id", S.couple.id).eq("day", todayKey());
+    var res = await Promise.all([
+      moodsToday(),
+      sb.from("daily_answers").select("user_id").eq("couple_id", S.couple.id).eq("day", todayKey()),
+      sb.from("items").select("id,title,due_date").eq("couple_id", S.couple.id).eq("kind", "dates").not("due_date", "is", null).order("due_date", { ascending: true }).limit(3),
+      sb.from("gratitude").select("user_id,text").eq("couple_id", S.couple.id).eq("day", todayKey())
+    ]);
+    var m = res[0], dq = res[1], dates = res[2], gr = res[3];
     var answered = (dq.data || []).some(function (x) { return x.user_id === S.user.id; });
-    var dates = await sb.from("items").select("id,title,due_date").eq("couple_id", S.couple.id).eq("kind", "dates").not("due_date", "is", null).order("due_date", { ascending: true }).limit(3);
-    var gr = await sb.from("gratitude").select("user_id,text").eq("couple_id", S.couple.id).eq("day", todayKey());
     var grMine = (gr.data || []).find(function (x) { return x.user_id === S.user.id; });
     var moodMine = m.mine ? m.mine.mood : "";
     var moodTheirs = m.theirs ? m.theirs.mood : "";
@@ -357,20 +383,24 @@
           '<div class="duo-status">' + statusLine() + "</div>" +
         "</div>" +
       "</div>" +
+      (togetherDays() ? '<div class="together">مع بعض من ' + togetherDays() + " يوم</div>" : "") +
       '<div class="card">' +
         '<div class="chips" id="chips"></div>' +
         '<div class="inline-add"><input id="status-custom" type="text" maxlength="60" placeholder="أو اكتب حاجة تانية…">' +
         '<button class="btn btn-primary btn-sm" id="status-set">حدد</button></div>' +
       "</div>" +
-      '<div class="card tight"><div class="row between" style="margin-bottom:10px"><span class="muted small">مزاجي اليوم</span>' +
-        '<span class="small">' + (moodTheirs ? "مزاجه: " + esc(moodTheirs) : '<span class="muted">لسه محددش</span>') + "</span></div>" +
-        '<div class="chips" id="mood-chips"></div></div>' +
+      '<div class="card day">' +
+        '<div class="row-item"><div class="row between" style="margin-bottom:8px"><span class="muted small">مزاجي اليوم</span>' +
+          '<span class="small">' + (moodTheirs ? "مزاجه: " + esc(moodTheirs) : '<span class="muted">لسه محددش</span>') + "</span></div>" +
+          '<div class="chips" id="mood-chips"></div></div>' +
+        '<div class="row-item"><div class="muted small" style="margin-bottom:6px">سؤال اليوم</div>' +
+          '<div class="qtext">' + esc(pick(QUESTIONS)) + "</div>" +
+          '<button class="btn ' + (answered ? "btn-soft" : "btn-primary") + ' btn-block" id="go-q">' + (answered ? "شوف الإجابات" : "جاوب") + "</button></div>" +
+        '<div class="row-item"><div class="row between"><span class="muted small">امتنان النهاردة</span>' +
+          '<span class="small">' + (grMine ? "كتبته ✓" : '<span class="muted">لسه</span>') + "</span></div>" +
+          (grMine ? '<div style="margin-top:6px">' + esc(grMine.text) + "</div>" : '<button class="btn btn-soft btn-block" id="go-gr" style="margin-top:8px">اكتب حاجة بشكر عليها</button>') + "</div>" +
+      "</div>" +
       cd +
-      '<div class="card"><div class="cd-label">سؤال اليوم</div><div style="font-weight:600;margin-bottom:10px">' + esc(pick(QUESTIONS)) + "</div>" +
-        '<button class="btn ' + (answered ? "btn-soft" : "btn-primary") + ' btn-block" id="go-q">' + (answered ? "شوف الإجابات" : "جاوب") + "</button></div>" +
-      '<div class="card tight"><div class="row between"><span class="muted small">امتنان النهاردة</span>' +
-        '<span class="small">' + (grMine ? "كتبته ✓" : '<span class="muted">لسه</span>') + "</span></div>" +
-        (grMine ? '<div style="margin-top:6px">' + esc(grMine.text) + "</div>" : '<button class="btn btn-soft btn-block" id="go-gr">اكتب حاجة بشكر عليها</button>') + "</div>" +
       '<div class="sec-title">أقرب مواعيد</div>' + datesHtml;
 
     var chips = $("#chips");
@@ -414,15 +444,18 @@
   }
 
   async function renderHub() {
-    var items = await sb.from("items").select("kind,done").eq("couple_id", S.couple.id);
+    var res = await Promise.all([
+      sb.from("items").select("kind,done").eq("couple_id", S.couple.id),
+      sb.from("notes").select("id", { count: "exact", head: true }).eq("couple_id", S.couple.id),
+      sb.from("photos").select("id", { count: "exact", head: true }).eq("couple_id", S.couple.id)
+    ]);
+    var items = res[0], notes = res[1], photos = res[2];
     var counts = {};
     (items.data || []).forEach(function (it) {
       counts[it.kind] = counts[it.kind] || { total: 0, open: 0 };
       counts[it.kind].total++;
       if (!it.done) counts[it.kind].open++;
     });
-    var notes = await sb.from("notes").select("id", { count: "exact", head: true }).eq("couple_id", S.couple.id);
-    var photos = await sb.from("photos").select("id", { count: "exact", head: true }).eq("couple_id", S.couple.id);
     function cnt(k) {
       var c = counts[k];
       if (!c) return "لسه فاضية";
@@ -498,6 +531,7 @@
     $$("#page [data-del]").forEach(function (b) {
       b.addEventListener("click", async function (ev) {
         ev.stopPropagation();
+        if (!confirm("هتتشال من عندكم انتو الاتنين. تحب تكمل؟")) return;
         await sb.from("items").delete().eq("id", Number(b.getAttribute("data-del")));
         refresh();
       });
