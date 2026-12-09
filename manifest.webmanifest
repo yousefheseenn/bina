@@ -1,0 +1,18 @@
+{
+  "name": "بينا — مساحتنا",
+  "short_name": "بينا",
+  "description": "مساحة مشتركة لشخصين: شات، قايمة، ملاحظات، ألبوم، سؤال يومي، وعدّاد ليومكم.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff7f5",
+  "theme_color": "#e11d48",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
