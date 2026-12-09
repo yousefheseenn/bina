@@ -51,12 +51,15 @@
     memories: { t: "ذكرياتنا", ico: "📸", sub: "سجل بالتاريخ", ph: "ذكرى…", date: true }
   };
 
-  var APP_V = "74";
+  var APP_V = "75";
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { try { showDebugBar(); } catch (e) {} });
+  else setTimeout(function () { try { showDebugBar(); } catch (e) {} }, 0);
   window.__lastErr = window.__lastErr || "";
   window.addEventListener("error", function (e) { try { window.__lastErr = String((e && e.message) || "error") + " @ " + new Date().toLocaleTimeString("ar-EG"); } catch (x) {} });
   window.addEventListener("unhandledrejection", function (e) { try { var r = e && e.reason; window.__lastErr = String((r && (r.message || r)) || "promise") + " @ " + new Date().toLocaleTimeString("ar-EG"); } catch (x) {} });
   function showDebugBar() {
     if (!/[?&]debug=1/.test(location.search)) return;
+    if (document.getElementById("dbgbar")) return;
     var el = document.createElement("div");
     el.id = "dbgbar";
     el.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:999;background:rgba(42,32,36,.92);color:#fff;font:11px/1.5 system-ui;padding:6px 10px;direction:rtl;text-align:right";
@@ -2417,7 +2420,6 @@
       try { showScreen("screen-auth"); } catch (e2) {}
       toast("مش عارفين نوصل، جرّب تحديث الصفحة");
     }
-    showDebugBar();
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
         try {
