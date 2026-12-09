@@ -482,3 +482,24 @@ input[type=date]:focus,input[type=number]:focus,textarea:focus{
 #sheet-settings .hinput{border:0!important;border-radius:10px!important;padding:5px 10px!important;height:34px!important}
 .adh-t{font-size:15.5px;line-height:2.15}
 .qinline .ayah{line-height:2.2}
+
+/* ===== games ===== */
+.gbig{font-size:34px;font-weight:800;color:var(--accent);line-height:1.2}
+.gmed{font-size:15px;font-weight:700;margin-top:4px}
+.vhead{font-size:18px;line-height:2;text-align:right;color:#241b20;margin:10px 0 14px;font-weight:600}
+.vopts{display:flex;flex-direction:column;gap:9px}
+.vopt{border:1px solid rgba(168,71,92,.18);background:rgba(255,255,255,.62);border-radius:14px;padding:12px 14px;font:inherit;font-size:14.5px;line-height:1.9;color:var(--ink);text-align:right;cursor:pointer}
+.vopt.good{background:rgba(126,178,138,.28);border-color:rgba(90,150,105,.55)}
+.vopt.bad{background:rgba(196,92,92,.2);border-color:rgba(180,70,70,.5)}
+.vref{font-size:11.5px;color:var(--muted);margin:10px 2px 12px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0 4px}
+.mcard{position:relative;min-height:104px;border:1px solid rgba(168,71,92,.16);background:rgba(255,255,255,.55);border-radius:16px;padding:9px;font:inherit;color:var(--ink);cursor:pointer;overflow:hidden}
+.mcard .mback{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;color:var(--accent);background:rgba(255,255,255,.72)}
+.mcard .mtext{display:none;font-size:11.5px;line-height:1.75;text-align:right}
+.mcard.up{background:rgba(255,255,255,.82)}
+.mcard.up .mback{display:none}
+.mcard.up .mtext{display:block}
+.mcard.done{border-color:rgba(126,178,138,.7);background:rgba(126,178,138,.16)}
+.wdots{display:flex;gap:5px;margin-top:8px}
+.wdot{width:100%;height:7px;border-radius:99px;background:rgba(255,255,255,.75);display:block}
+.wdot.on{background:var(--accent)}
