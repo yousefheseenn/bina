@@ -881,6 +881,12 @@
     QSUR[n] = await r.json();
     return QSUR[n];
   }
+  async function qSearchIndex() {
+    if (QSEARCH) return QSEARCH;
+    var r = await fetch("quran/search.json", { cache: "force-cache" });
+    QSEARCH = await r.json();
+    return QSEARCH;
+  }
   var HARAKAT = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08ff]/g;
   function normAr(t) {
     return String(t).replace(HARAKAT, "")
@@ -965,12 +971,43 @@
         '<div class="card"><div class="muted small">الورد اليومي ' + arNum(WIRD_TARGET) + ' آيات. كل ما تقرا، اضغط «احفظ وردي» جوه السورة والنص هيعدّ لوحده، والمرة الجاية هتفتح على نفس المكان.</div></div>';
     }
     function paint() {
-      var body = tab === "sura" ? '<div class="card tight"><input id="qsearch" type="text" placeholder="دوّر على سورة…"></div><div id="qlist">' + suraList("") + "</div>"
+      var body = tab === "sura" ? '<div class="card tight"><input id="qsearch" type="text" placeholder="دوّر على سورة أو آية…"></div><div id="qlist">' + suraList("") + "</div><div id=\"qtext\"></div>"
         : tab === "juz" ? juzList() : wirdPanel();
       $("#qbody").innerHTML = body;
       if (tab === "sura") {
         var si = $("#qsearch");
-        si.addEventListener("input", function () { $("#qlist").innerHTML = suraList(si.value.trim()); bindRows(); });
+        var seq = 0;
+        si.addEventListener("input", async function () {
+          var q = si.value.trim();
+          $("#qlist").innerHTML = suraList(q);
+          bindRows();
+          var box = $("#qtext");
+          if (!box) return;
+          if (q.length < 3) { box.innerHTML = ""; return; }
+          var my = ++seq;
+          box.innerHTML = '<div class="card tight"><div class="muted small">بندوّر في نص القرآن…</div></div>';
+          try {
+            var rows = await qSearchIndex();
+            if (my !== seq) return;
+            var nq = normAr(q);
+            var hits = [];
+            for (var i = 0; i < rows.length && hits.length < 40; i++) {
+              if (rows[i][2].indexOf(nq) >= 0) hits.push(rows[i]);
+            }
+            box.innerHTML = hits.length
+              ? '<div class="sec-title">في نص القرآن (' + arNum(hits.length) + ')</div><div class="list">' + hits.map(function (h) {
+                  var nm = idx.surahs[h[0] - 1].name;
+                  var at = h[2].indexOf(nq);
+                  var snip = h[2].slice(Math.max(0, at - 45), at + 75);
+                  return '<div class="li qrow" data-s="' + h[0] + '" data-a="' + h[1] + '"><div class="txt"><div class="tt">' + esc(nm) + " · آية " + arNum(h[1]) + "</div>" +
+                    '<div class="ts">…' + esc(snip) + "…</div></div></div>";
+                }).join("") + "</div>"
+              : '<div class="card empty">مفيش آية فيها «' + esc(q) + "»</div>";
+            bindRows();
+          } catch (e) {
+            if (my === seq) box.innerHTML = '<div class="card empty">مش عارفين ندوّر دلوقتي</div>';
+          }
+        });
         bindRows();
       }
       if (tab === "wird") {
@@ -985,6 +1022,7 @@
       body.addEventListener("click", function (ev) {
         var row = ev.target.closest ? ev.target.closest(".qrow") : null;
         if (!row) return;
+        S.jumpTo = Number(row.getAttribute("data-a")) || 0;
         go("surah", row.getAttribute("data-s"));
       });
     }
@@ -1048,6 +1086,13 @@
       b.addEventListener("click", function () { go("surah", b.getAttribute("data-prev") || b.getAttribute("data-next")); });
     });
 
+    if (S.jumpTo) {
+      var jt = S.jumpTo; S.jumpTo = 0;
+      setTimeout(function () {
+        var el = $("#a" + jt);
+        if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("here"); curAyah = jt; }
+      }, 60);
+    }
     var curAyah = startAyah;
     function topAyah() {
       var best = curAyah, bestTop = -1e9;
