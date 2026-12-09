@@ -346,3 +346,41 @@ html{scroll-behavior:smooth}
 .nf{display:flex;gap:12px;align-items:flex-start}
 .nf .nf-ico{width:36px;height:36px;border-radius:13px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.85);display:grid;place-items:center;font-size:16px;flex:none}
 .nf.fresh .tt{color:var(--accent)}
+
+/* ===== unified design system ===== */
+:root{
+  --r:20px;
+  --shadow:0 12px 30px rgba(58,38,48,.09), 0 2px 6px rgba(58,38,48,.05);
+}
+#page{padding:2px 16px calc(110px + var(--safe-b))}
+#appbar{padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));gap:8px;border-bottom:1px solid rgba(255,255,255,.55)}
+.appbar-title{font-size:18px;font-weight:650;letter-spacing:-.2px;text-align:center}
+#appbar .icon-btn{width:36px;height:36px;border-radius:12px}
+#appbar .icon-btn svg{width:19px;height:19px}
+.card,.panel,.list,.tile{border-radius:var(--r);box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.85)}
+.card{padding:17px;margin-bottom:14px}
+.list{margin-bottom:14px;padding:3px 0;overflow:hidden}
+.list .li{padding:13px 15px;border-top:1px solid rgba(43,36,39,.055);border-radius:0}
+.list .li:first-child{border-top:0}
+.sec-title{font-size:12px;font-weight:650;letter-spacing:.3px;color:var(--muted);margin:22px 6px 10px;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.grid{grid-template-columns:1fr 1fr;gap:12px}
+.tile{padding:15px 14px;border-radius:18px;gap:8px;min-height:112px;justify-content:flex-start}
+.tile .ico{width:36px;height:36px;border-radius:12px;font-size:16px}
+.tile .tt{font-size:13.5px;font-weight:650;line-height:1.35}
+.tile .ts{font-size:11px;line-height:1.5;color:var(--muted)}
+.btn{border-radius:14px;padding:12px 18px;font-size:14.5px;font-weight:600}
+.btn-block{margin-top:10px}
+.btn-sm{padding:8px 14px;font-size:12.5px;border-radius:11px}
+.chip{border-radius:12px}
+.bar{height:7px;border-radius:99px;margin-top:9px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85)}
+.bar i,.bar>i{background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:99px}
+.duo{gap:12px;margin-bottom:14px}
+.duo-card{border-radius:var(--r);padding:15px;min-height:112px}
+.duo-status{font-size:17px}
+.together{margin:2px auto 14px}
+.empty{padding:22px 18px;font-size:13px}
+.tiny{padding:18px 22px 24px;font-size:11px;line-height:1.8}
+.qtabs{gap:8px;margin:0 0 14px}
+.qtab{border-radius:13px;padding:9px 8px;font-size:13px}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.92);font-size:11px;font-weight:600;color:var(--accent);line-height:1.6}
+.pgrid{margin-top:10px}
