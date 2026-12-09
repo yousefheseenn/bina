@@ -990,19 +990,26 @@
             var rows = await qSearchIndex();
             if (my !== seq) return;
             var nq = normAr(q);
-            var hits = [];
-            for (var i = 0; i < rows.length && hits.length < 40; i++) {
-              if (rows[i][2].indexOf(nq) >= 0) hits.push(rows[i]);
+            var hits = [], total = 0;
+            for (var i = 0; i < rows.length; i++) {
+              if (rows[i][2].indexOf(nq) >= 0) { total++; if (hits.length < 15) hits.push(rows[i]); }
             }
-            box.innerHTML = hits.length
-              ? '<div class="sec-title">في نص القرآن (' + arNum(hits.length) + ')</div><div class="list">' + hits.map(function (h) {
-                  var nm = idx.surahs[h[0] - 1].name;
-                  var at = h[2].indexOf(nq);
-                  var snip = h[2].slice(Math.max(0, at - 45), at + 75);
-                  return '<div class="li qrow" data-s="' + h[0] + '" data-a="' + h[1] + '"><div class="txt"><div class="tt">' + esc(nm) + " · آية " + arNum(h[1]) + "</div>" +
-                    '<div class="ts">…' + esc(snip) + "…</div></div></div>";
-                }).join("") + "</div>"
-              : '<div class="card empty">مفيش آية فيها «' + esc(q) + "»</div>";
+            if (!hits.length) { box.innerHTML = '<div class="card empty">مفيش آية فيها «' + esc(q) + "»</div>"; return; }
+            var need = {};
+            hits.forEach(function (h) { need[h[0]] = 1; });
+            var loaded = {};
+            await Promise.all(Object.keys(need).map(async function (sn) {
+              try { loaded[sn] = await qSurah(Number(sn)); } catch (e) { loaded[sn] = null; }
+            }));
+            if (my !== seq) return;
+            box.innerHTML = '<div class="sec-title">في نص القرآن (' + arNum(total) + ')</div><div class="list">' + hits.map(function (h) {
+              var nm = idx.surahs[h[0] - 1].name;
+              var su = loaded[h[0]];
+              var txt = (su && su.ayahs[h[1] - 1]) ? su.ayahs[h[1] - 1].t : "";
+              return '<div class="li qrow" data-s="' + h[0] + '" data-a="' + h[1] + '"><div class="txt"><div class="tt">' + esc(nm) + " · آية " + arNum(h[1]) + "</div>" +
+                '<div class="qsnip">' + esc(txt) + "</div></div></div>";
+            }).join("") + "</div>" +
+            (total > hits.length ? '<div class="tiny">بيان أول ' + arNum(hits.length) + " نتيجة من " + arNum(total) + "</div>" : "");
             bindRows();
           } catch (e) {
             if (my === seq) box.innerHTML = '<div class="card empty">مش عارفين ندوّر دلوقتي</div>';
