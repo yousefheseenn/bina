@@ -86,6 +86,10 @@
     if (/invalid_code/i.test(m)) return "الكود غلط، اتأكد منه.";
     if (/own_code/i.test(m)) return "ده الكود بتاعك انت، ابعته لشريكك.";
     if (/couple_full/i.test(m)) return "الكود ده مستخدم بالفعل.";
+    if (/code_expired/i.test(m)) return "الكود ده انتهت صلاحيته، اطلب من شريكك يعمل كود جديد.";
+    if (/too_many_attempts/i.test(m)) return "جربت كتير غلط. استنى شوية وجرب تاني بعد ساعة.";
+    if (/not_paired/i.test(m)) return "انت مش مربوط بأي حد.";
+    if (/code_generation_failed/i.test(m)) return "مش قادر أعمل كود دلوقتي، جرب تاني.";
     if (/fetch|network|failed to fetch/i.test(m)) return "مش قادر أوصل للسيرفر، اتأكد من النت.";
     if (/signup_no_session/i.test(m)) return "الحساب اتعمل بس محتاج تأكيد ايميل.";
     return m || "حصلت مشكلة، حاول تاني.";
@@ -140,7 +144,7 @@
     startApp();
   }
   async function loadCouple() {
-    var r = await sb.from("couples").select("id,invite_code,member_a,member_b,important_date,important_label").eq("id", S.profile.couple_id).maybeSingle();
+    var r = await sb.from("couples").select("id,invite_code,member_a,member_b,important_date,important_label,code_expires_at").eq("id", S.profile.couple_id).maybeSingle();
     S.couple = r.data || null; S.partner = null;
     if (S.couple) {
       var pid = S.couple.member_a === S.user.id ? S.couple.member_b : S.couple.member_a;
@@ -155,6 +159,13 @@
   function renderPairWaiting() {
     $("#pair-choice").hidden = true; $("#pair-wait").hidden = false; $("#pair-error").hidden = true;
     $("#pair-code").textContent = S.couple.invite_code; showScreen("screen-pair");
+    var exp = $("#pair-expiry");
+    if (exp) {
+      if (S.couple.code_expires_at) {
+        var hrs = Math.max(0, Math.round((new Date(S.couple.code_expires_at) - Date.now()) / 3600000));
+        exp.textContent = hrs > 0 ? ("الكود صالح " + hrs + " ساعة كمان، وبعدها بيبطل.") : "الكود ده قرب يخلص.";
+      } else { exp.textContent = ""; }
+    }
     clearInterval(watchTimer);
     watchTimer = setInterval(async function () {
       if (!S.couple) return;
@@ -171,12 +182,22 @@
   $("#btn-join").addEventListener("click", async function () {
     $("#pair-error").hidden = true;
     var code = $("#join-code").value.trim().toUpperCase();
-    if (code.length < 4) return pairErr("اكتب الكود كامل");
+    if (code.length < 8) return pairErr("الكود ٨ حروف، اكتبه كامل");
     var r = await sb.rpc("join_couple", { p_code: code });
     if (r.error) return pairErr(errMsg(r.error));
     await afterLogin();
   });
   $("#btn-copy-code").addEventListener("click", function () { copy(S.couple.invite_code); });
+  $("#btn-cancel-code").addEventListener("click", async function () {
+    if (!confirm("هيتلغي الكود ومش هينفع حد يدخل بيه. تحب تكمل؟")) return;
+    var r = await sb.rpc("cancel_code");
+    if (r.error) return pairErr(errMsg(r.error));
+    clearInterval(watchTimer);
+    S.couple = null; S.partner = null;
+    if (S.profile) S.profile.couple_id = null;
+    renderPairChoice();
+    toast("اتلغى الكود");
+  });
   $("#btn-share-code").addEventListener("click", function () {
     var txt = "كود بينا بتاعنا: " + S.couple.invite_code + "\nالتطبيق: " + location.origin + location.pathname;
     window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
