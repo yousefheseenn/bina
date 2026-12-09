@@ -406,3 +406,11 @@ html{scroll-behavior:smooth}
 .pgrid.mini{margin-top:6px}
 .pgrid.mini .pray{background:rgba(255,255,255,.45)}
 .list{background:rgba(255,255,255,.5)}
+.more{padding:16px 18px}
+.more summary{cursor:pointer;list-style:none;font-size:14.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.more summary::-webkit-details-marker{display:none}
+.more summary:after{content:"＋";font-weight:600;color:var(--accent);font-size:15px}
+.more[open] summary:after{content:"−"}
+.more[open] summary{margin-bottom:14px}
+.more-body .card{margin-bottom:10px}
+.more-body .sec-title{margin-top:14px}
