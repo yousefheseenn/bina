@@ -305,3 +305,7 @@ html{scroll-behavior:smooth}
 .adh-btn.on{background:var(--accent);color:#fff;border-color:transparent}
 
 .qsnip{font-size:15.5px;line-height:2;color:#241b20;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* presence dot */
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:rgba(120,100,110,.28);margin-inline-end:6px;vertical-align:middle}
+.dot.on{background:#43a35b;box-shadow:0 0 0 3px rgba(67,163,91,.18)}
