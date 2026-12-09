@@ -269,7 +269,15 @@
     if (!S.bound) { bindApp(); S.bound = true; }
     subscribe();
     clearInterval(S.poll);
-    S.poll = setInterval(function () { if (!document.hidden) refresh(); }, 12000);
+    S.poll = setInterval(function () {
+      if (document.hidden) return;
+      var ae = document.activeElement;
+      if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;
+      var si = document.querySelector("#qsearch");
+      if (si && si.value.trim()) return;
+      if (S.route.name === "surah") return;
+      refresh();
+    }, 12000);
     go("home");
   }
   function bindApp() {
