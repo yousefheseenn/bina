@@ -520,7 +520,7 @@
     var nudgeHtml = nuRow ? '<div class="card nudge-card"><div class="row between"><div><div class="nudge-t">' + esc(nuRow.label) + "</div>" +
       '<div class="muted small">من ' + esc(partnerName) + " · " + esc(relTime(nuRow.created_at)) + "</div></div>" +
       '<button class="btn btn-primary btn-sm" id="nudge-ok">تمام</button></div></div>' : "";
-    var ayahCard = av ? '<button class="card ayah-card" id="go-ayah"><div class="muted small">آية اليوم</div>' +
+    var ayahCard = av ? '<button class="card ayah-card" id="go-ayah"><div class="row between"><span class="muted small">آية اليوم</span><span class="badge">' + esc(av.theme) + '</span></div>' +
       '<div class="ayah-day-t">' + esc(av.t) + "</div>" +
       '<div class="muted small">' + esc(av.name) + " · آية " + arNum(av.a) + "</div></button>" : "";
     var duaCard = duaTheirs ? '<div class="card"><div class="muted small">دعوة ' + esc(partnerName) + " ليك</div>" +
@@ -1171,22 +1171,26 @@
   }
 
   /* ---------- آية اليوم ---------- */
+  var AYAT = [
+    [13, 28, "طمأنينة"], [2, 286, "طمأنينة"], [94, 5, "طمأنينة"], [3, 139, "طمأنينة"], [2, 152, "طمأنينة"],
+    [2, 186, "قرب من الله"], [50, 16, "قرب من الله"], [40, 60, "قرب من الله"], [51, 56, "قرب من الله"], [23, 118, "قرب من الله"],
+    [2, 153, "صبر"], [103, 3, "صبر"], [31, 17, "صبر"], [8, 46, "صبر"],
+    [65, 3, "توفيق"], [2, 201, "توفيق"], [14, 7, "توفيق"], [55, 60, "توفيق"],
+    [39, 53, "رحمة"], [21, 107, "رحمة"], [30, 21, "رحمة"], [25, 74, "رحمة"], [76, 9, "رحمة"], [49, 13, "رحمة"]
+  ];
   async function ayahOfDay() {
     var idx = await qIndex();
-    var total = 0, cum = [];
-    idx.surahs.forEach(function (s) { cum.push(total); total += s.ayahs; });
-    var g = ((dayIndex() * 17 + 41) % total + total) % total;
-    var sn = 1;
-    for (var i = 0; i < cum.length; i++) { if (g >= cum[i]) sn = i + 1; else break; }
-    var a = g - cum[sn - 1] + 1;
+    var pickIdx = ((dayIndex() % AYAT.length) + AYAT.length) % AYAT.length;
+    var e = AYAT[pickIdx];
+    var sn = e[0], a = e[1];
     var su = await qSurah(sn);
     var t = (su && su.ayahs[a - 1]) ? su.ayahs[a - 1].t : "";
-    return { s: sn, a: a, t: t, name: idx.surahs[sn - 1].name };
+    return { s: sn, a: a, t: t, name: idx.surahs[sn - 1].name, theme: e[2] };
   }
   async function renderAyah() {
     var av = await ayahOfDay();
     $("#page").innerHTML =
-      '<div class="card"><div class="muted small">آية اليوم — واحدة للاتنين</div>' +
+      '<div class="card"><div class="row between"><span class="muted small">آية اليوم — واحدة للاتنين</span><span class="badge">' + esc(av.theme) + '</span></div>' +
         '<div class="ayah-day-t" style="margin-top:10px">' + esc(av.t) + "</div>" +
         '<div class="muted small" style="margin-top:12px">سورة ' + esc(av.name) + " · آية " + arNum(av.a) + "</div>" +
         '<button class="btn btn-soft btn-block" id="go-s" style="margin-top:12px">افتحها في المصحف</button></div>' +
