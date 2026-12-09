@@ -586,6 +586,10 @@
     var html = '<div class="card"><div class="cd-label">سؤال النهاردة</div><div style="font-weight:600;font-size:17px;margin-bottom:12px">' + esc(q) + "</div>";
     if (!mine) {
       html += '<textarea id="q-input" rows="3" placeholder="اكتب إجابتك…"></textarea><button class="btn btn-primary btn-block" id="q-save">ابعتها</button>';
+      if (theirs) {
+        html += '<div class="muted small" style="margin-top:14px">' + esc((S.partner && S.partner.display_name) || "شريكك") + " جاوب:</div>";
+        html += "<div>" + esc(theirs.answer) + "</div>";
+      }
     } else {
       html += '<div class="muted small">إجابتك</div><div style="margin-bottom:6px">' + esc(mine.answer) + "</div>";
       html += '<div class="muted small" style="margin-top:12px">' + esc((S.partner && S.partner.display_name) || "شريكك") + "</div>";
