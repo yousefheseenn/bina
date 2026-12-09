@@ -943,7 +943,7 @@
           return names[i].norm.indexOf(nq) >= 0 || String(s.n) === q;
         });
       }
-      if (!list.length) return '<div class="card empty">مفيش سورة بالاسم ده</div>';
+      if (!list.length) return (q && q.length >= 3) ? "" : '<div class="card empty">مفيش سورة بالاسم ده</div>';
       return '<div class="list">' + list.map(function (s) {
         return '<div class="li qrow" data-s="' + s.n + '"><div class="txt"><div class="tt">' + esc(s.name) + "</div>" +
           '<div class="ts">' + arNum(s.ayahs) + " آية · " + (s.type === "Meccan" ? "مكية" : "مدنية") + " · الجزء " + arNum(s.juz) + "</div></div>" +
