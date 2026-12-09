@@ -555,7 +555,7 @@
           '<div class="qtext">' + esc(pick(QUESTIONS)) + "</div>" +
           '<button class="btn ' + (answered ? "btn-soft" : "btn-primary") + ' btn-block" id="go-q">' + (answered ? "شوف الإجابات" : "جاوب") + "</button></div>" +
         '<div class="row-item"><div class="row between"><span class="muted small">صلواتنا</span>' +
-          '<span class="small">أنا ' + arNum(pCount(prMine)) + " من ٥ · " + esc(partnerName) + " " + arNum(pCount(prTheirs)) + " من ٥</span></div>" +
+          '<span class="pg-count">أنا ' + arNum(pCount(prMine)) + " من ٥ · " + esc(partnerName) + " " + arNum(pCount(prTheirs)) + " من ٥</span></div>" +
           '<div id="hp">' + prayerGrid(prMine, true, "mini") + "</div></div>" +
         '<div class="row-item"><div class="row between"><span class="muted small">وردنا</span>' +
           '<span class="small">أنا ' + arNum(wirdDone) + " · " + esc(partnerName) + " " + arNum(wirdTheirs) + "</span></div>" +
@@ -1062,11 +1062,11 @@
     function countText() { return arNum(pCount(me)) + " من ٥"; }
     $("#page").innerHTML =
       '<div class="card"><div class="row between"><div class="tt" style="font-weight:600">أنا</div>' +
-        '<div class="small"><span id="pme-n">' + countText() + "</span>" +
+        '<div class="pg-count"><span id="pme-n">' + countText() + "</span>" +
         (d.meStreak ? ' <span class="muted">· ' + streakText(d.meStreak) + "</span>" : "") + "</div></div>" +
         '<div id="pme">' + prayerGrid(me, true) + "</div></div>" +
       '<div class="card"><div class="row between"><div class="tt" style="font-weight:600">' + esc(pname) + "</div>" +
-        '<div class="small">' + arNum(pCount(d.theirs)) + " من ٥" +
+        '<div class="pg-count">' + arNum(pCount(d.theirs)) + " من ٥" +
         (d.themStreak ? ' <span class="muted">· ' + streakText(d.themStreak) + "</span>" : "") + "</div></div>" +
         prayerGrid(d.theirs, false) + "</div>" +
       '<div class="card"><div class="muted small">بضغطة على كل صلاة صليتها النهاردة، وكل واحد بيشوف صلوات التاني من غير كلام. مفيش تعليق ولا تقييم، ولو غلطت اضغط تاني تتشال.</div></div>';
@@ -1373,7 +1373,7 @@
     var d = $("#bell-dot");
     if (!d) return;
     if (n > 0) { d.textContent = n > 9 ? "+٩" : arNum(n); d.hidden = false; }
-    else d.hidden = true;
+    else { d.hidden = true; d.textContent = ""; }
   }
   async function renderNotifs() {
     var wm = notifWatermark();
@@ -1521,9 +1521,9 @@
       return '<div class="card"><div class="row between"><div class="tt" style="font-weight:600">وردنا المشترك</div>' +
           '<div class="small">' + arNum(target) + " آيات</div></div>" +
         '<div class="muted small" style="margin-top:6px">من سورة ' + esc(idx.surahs[sh.surah - 1].name) + " · آية " + arNum(sh.ayah) + " لآية " + arNum(last.a) + "</div></div>" +
-      '<div class="card"><div class="row between"><span class="small">أنا</span><span class="small">' + arNum(prog.mine) + " من " + arNum(target) + (prog.mine >= target ? " ✓" : "") + "</span></div>" +
+      '<div class="card"><div class="row between"><span class="small">أنا</span><span class="pg-count">' + arNum(prog.mine) + " من " + arNum(target) + " آيات" + (prog.mine >= target ? " ✓" : "") + "</span></div>" +
         '<div class="bar"><i style="width:' + pctM + '%"></i></div>' +
-        '<div class="row between" style="margin-top:14px"><span class="small">' + esc(pname) + '</span><span class="small">' + arNum(prog.theirs) + " من " + arNum(target) + (prog.theirs >= target ? " ✓" : "") + "</span></div>" +
+        '<div class="row between" style="margin-top:14px"><span class="small">' + esc(pname) + '</span><span class="pg-count">' + arNum(prog.theirs) + " من " + arNum(target) + " آيات" + (prog.theirs >= target ? " ✓" : "") + "</span></div>" +
         '<div class="bar"><i style="width:' + pctT + '%"></i></div></div>' +
       '<div class="card qinline">' + ayahHtml + "</div>" +
       (prog.mine < target
