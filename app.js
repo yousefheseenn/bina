@@ -374,7 +374,8 @@
   }
   function slowFallback() {
     var p = $("#page");
-    if (!p || !p.querySelector(".sk-card")) return;
+    if (!p) return;
+    if (!p.querySelector(".sk-card") && !p.querySelector("[data-loading]")) return;
     p.innerHTML = '<div class="card center"><div style="font-size:15px;font-weight:600;margin-bottom:6px">النت بطيء شوية</div>' +
       '<div class="muted small">ماوصلناش للبيانات. جرّب تاني، ولو النت رجع تمام هتلاقي كل حاجة زي ما هي.</div>' +
       '<button class="btn btn-primary btn-block" id="slow-retry" style="margin-top:12px">حاول تاني</button></div>';
@@ -395,6 +396,33 @@
     clearTimeout(S.wd); animatePage(); netOff(); return p;
   }
   /* ===== games ===== */
+  function fetchT(url, ms) {
+    ms = ms || 9000;
+    if (typeof AbortController === "undefined" || typeof fetch !== "function") return Promise.reject(new Error("no-fetch"));
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, ms);
+    return fetch(url, { signal: ctl.signal, cache: "force-cache" }).then(function (r) {
+      clearTimeout(timer);
+      if (!r || !r.ok) throw new Error("bad-status");
+      var ct = (r.headers && r.headers.get && r.headers.get("content-type")) || "";
+      if (ct && ct.indexOf("json") < 0) throw new Error("not-json");
+      return r.json();
+    }, function (e) { clearTimeout(timer); throw e; });
+  }
+  function gameError(pg, msg, onRetry) {
+    pg.innerHTML = '<div class="card center" data-loading="1"><div style="font-size:16px;font-weight:700;margin-bottom:6px">' +
+      esc(msg) + '</div><div class="muted small">يمكن النت فصل لحظة. جرّب تاني، ولو فضلت المشكلة اقفل التطبيق وافتحه.</div>' +
+      '<button class="btn btn-primary btn-block" id="g-retry" style="margin-top:12px">جرّب تاني</button></div>';
+    var b = $("#g-retry");
+    if (b) b.addEventListener("click", function () {
+      try { S.qc = {}; } catch (e) {}
+      VG = { day: null, qs: null, i: 0, score: 0, pick: null, done: false };
+      WG = { day: null, qs: null, i: 0, score: 0, pick: null, done: false };
+      MG = { day: null, pairs: null, cards: null, open: [], moves: 0, t0: 0, done: false, lock: false, solved: {} };
+      if (onRetry) onRetry();
+      refresh();
+    });
+  }
   function gSeed(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rng(seed) { var s = seed >>> 0; return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
   function shuffle(a, r) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -406,9 +434,10 @@
   async function loadSurah(n) {
     var c = qCache();
     if (c[n]) return c[n];
-    var r = await fetch("quran/s/" + ("00" + n).slice(-3) + ".json", { cache: "force-cache" });
-    c[n] = await r.json();
-    return c[n];
+    var d = await fetchT("quran/s/" + ("00" + n).slice(-3) + ".json", 9000);
+    if (!d || !d.ayahs || !d.ayahs.length) throw new Error("bad-surah");
+    c[n] = d;
+    return d;
   }
   function splitAyah(t) {
     var w = String(t || "").split(" ").filter(Boolean);
@@ -422,7 +451,9 @@
     var surahs = shuffle(G_SURAHS.slice(), r).slice(0, 3);
     var pool = [];
     for (var i = 0; i < surahs.length; i++) {
-      var d = await loadSurah(surahs[i]);
+      var d = null;
+      try { d = await loadSurah(surahs[i]); } catch (e) { d = null; }
+      if (!d) continue;
       (d.ayahs || []).forEach(function (a) {
         var sp = splitAyah(a.t);
         if (sp && sp[0].length > 20 && sp[1].length > 14 && sp[1].length < 90) {
@@ -430,6 +461,7 @@
         }
       });
     }
+    if (pool.length < 8) throw new Error("no-verses");
     shuffle(pool, r);
     var picked = pool.slice(0, 5);
     return picked.map(function (q) {
@@ -459,8 +491,9 @@
     var pg = $("#page");
     if (VG.day !== dayIndex()) { VG = { day: dayIndex(), qs: null, i: 0, score: 0, pick: null, done: false }; }
     if (!VG.qs) {
-      pg.innerHTML = '<div class="card"><div class="muted small">لحظة… بنجهز ٥ أسئلة من المصحف</div></div>';
-      VG.qs = await verseQuestions();
+      pg.innerHTML = '<div class="card" data-loading="1"><div class="muted small">لحظة… بنجهز ٥ أسئلة من المصحف</div></div>';
+      try { VG.qs = await verseQuestions(); }
+      catch (e) { VG.day = null; return gameError(pg, "مش قادرين نجيب الآيات دلوقتي"); }
     }
     var rows = await gameRows("verse");
     var mine = rows.find(function (x) { return x.user_id === S.user.id; });
@@ -512,7 +545,8 @@
 
   var MG = { day: null, pairs: null, cards: null, open: [], moves: 0, t0: 0, done: false, lock: false, solved: {} };
   async function adhkarPairs() {
-    var d = await fetch("adhkar.json", { cache: "force-cache" }).then(function (r) { return r.json(); });
+    var d = await fetchT("adhkar.json", 9000);
+    if (!d || !d.categories || !d.categories.length) throw new Error("bad-adhkar");
     var items = [];
     (d.categories || []).forEach(function (c) {
       (c.items || []).forEach(function (it) {
@@ -575,8 +609,9 @@
     var pg = $("#page");
     if (MG.day !== dayIndex()) { MG = { day: dayIndex(), pairs: null, cards: null, open: [], moves: 0, t0: 0, done: false, lock: false, solved: {} }; }
     if (!MG.pairs) {
-      pg.innerHTML = '<div class="card"><div class="muted small">بنحضّر الكروت…</div></div>';
-      MG.pairs = await adhkarPairs();
+      pg.innerHTML = '<div class="card" data-loading="1"><div class="muted small">بنحضّر الكروت…</div></div>';
+      try { MG.pairs = await adhkarPairs(); }
+      catch (e) { MG.day = null; return gameError(pg, "مش قادرين نجيب الأذكار دلوقتي"); }
       var deck = [];
       MG.pairs.forEach(function (p) {
         deck.push({ p: p.id, txt: p.a });
@@ -622,11 +657,14 @@
     var surahs = shuffle(G_SURAHS.slice(), r).slice(0, 4);
     var pool = [];
     for (var i = 0; i < surahs.length; i++) {
-      var d = await loadSurah(surahs[i]);
+      var d = null;
+      try { d = await loadSurah(surahs[i]); } catch (e) { d = null; }
+      if (!d) continue;
       (d.ayahs || []).forEach(function (a) {
         if (a.t && a.t.length > 40 && a.t.length < 180) pool.push({ name: d.name, a: a.n, t: a.t });
       });
     }
+    if (pool.length < 10) throw new Error("no-words");
     shuffle(pool, r);
     var qs = [];
     for (var j = 0; j < pool.length && qs.length < 5; j++) {
@@ -647,8 +685,9 @@
     var pg = $("#page");
     if (WG.day !== dayIndex()) { WG = { day: dayIndex(), qs: null, i: 0, score: 0, pick: null, done: false }; }
     if (!WG.qs) {
-      pg.innerHTML = '<div class="card"><div class="muted small">لحظة… بنجهز ٥ كلمات من المصحف</div></div>';
-      WG.qs = await wordQuestions();
+      pg.innerHTML = '<div class="card" data-loading="1"><div class="muted small">لحظة… بنجهز ٥ كلمات من المصحف</div></div>';
+      try { WG.qs = await wordQuestions(); }
+      catch (e) { WG.day = null; return gameError(pg, "مش قادرين نجيب الكلمات دلوقتي"); }
     }
     var rows = await gameRows("wordgame");
     var theirs = rows.find(function (x) { return x.user_id !== S.user.id; });
@@ -708,6 +747,7 @@
       sb.from("wird").select("user_id,day,ayahs,updated_at").eq("couple_id", S.couple.id).gte("day", from),
       sb.from("wird_shared").select("target").eq("couple_id", S.couple.id).maybeSingle()
     ]);
+    if (res[0].error || res[1].error) return gameError(pg, "مش قادرين نجيب أرقام الورد دلوقتي");
     var rows = res[0].data || [];
     var target = (res[1].data && res[1].data.target) || 5;
     function stat(uid) {
