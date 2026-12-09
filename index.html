@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=60">
+<link rel="stylesheet" href="./styles.css?v=61">
 <title>بينا</title>
 </head>
 <body>
@@ -37,7 +37,7 @@
       <label class="field" id="field-name" style="display:none"><span>اسمك</span>
         <input id="auth-name" type="text" autocomplete="nickname" placeholder="اسمك أو لقبك"></label>
       <label class="field"><span>الباسورد</span>
-        <input id="auth-pass" type="password" autocomplete="current-password" placeholder="٦ حروف على الأقل"></label>
+        <input id="auth-pass" type="password" autocomplete="current-password" placeholder="6 حروف على الأقل"></label>
       <p id="auth-error" class="error" hidden></p>
       <button id="auth-submit" class="btn btn-primary btn-block">دخول</button>
       <p class="hint" id="auth-hint">مفيش حساب؟ اضغط "حساب جديد" واعمل واحد في ثانية. الرقم والباسورد بس، من غير إيميل.</p>
@@ -56,7 +56,7 @@
     <div id="pair-choice">
       <div class="panel">
         <h2>اعمل كود دعوة</h2>
-        <p class="muted">كود من ٨ حروف وأرقام، صالح ٢٤ ساعة، ابعته لشريكك عشان يكتبه عنده.</p>
+        <p class="muted">كود من 8 حروف وأرقام، صالح 24 ساعة، ابعته لشريكك عشان يكتبه عنده.</p>
         <button id="btn-create-code" class="btn btn-primary btn-block">اعمل كود</button>
       </div>
       <div class="panel">
@@ -74,7 +74,7 @@
         <div id="pair-code" class="big-code">------</div>
         <button id="btn-copy-code" class="btn btn-soft btn-block">انسخ الكود</button>
         <p class="muted small">مستنيين شريكك يكتبه… الصفحة هتفتح لوحدها أول ما يربط.</p>
-        <p id="pair-expiry" class="muted small">الكود صالح ٢٤ ساعة بس.</p>
+        <p id="pair-expiry" class="muted small">الكود صالح 24 ساعة بس.</p>
         <button id="btn-share-code" class="btn btn-soft btn-block">ابعته على واتساب</button>
         <button id="btn-cancel-code" class="btn btn-link">إلغاء الكود</button>
       </div>
@@ -165,7 +165,7 @@
 
     <div class="hsec">عن التطبيق</div>
     <div class="hgroup">
-      <div class="hrow2"><span class="hico">🤍</span><span class="ht">بينا</span><span class="hs" id="set-ver">نسخة 59</span></div>
+      <div class="hrow2"><span class="hico">🤍</span><span class="ht">بينا</span><span class="hs" id="set-ver">نسخة 61</span></div>
       <div class="hrow2"><span class="hico">📖</span><span class="ht">نص القرآن</span><span class="hs">api.alquran.cloud</span></div>
       <div class="hrow2"><span class="hico">🤲</span><span class="ht">الأذكار</span><span class="hs">حصن المسلم</span></div>
     </div>
@@ -188,6 +188,6 @@
 <div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="./config.js"></script>
-<script src="./app.js?v=60"></script>
+<script src="./app.js?v=61"></script>
 </body>
 </html>
