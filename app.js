@@ -291,11 +291,13 @@
   }
 
   function go(name, kind) {
+    if (S.qScroll) { try { window.removeEventListener("scroll", S.qScroll); } catch (e) {} S.qScroll = null; }
     S.route = { name: name, kind: kind || null };
     var titles = {
       home: "بينا", hub: "كل حاجة", me: "إحنا", status: "حالتي دلوقتي", mood: "مزاج اليوم",
       question: "سؤال اليوم", gratitude: "امتنان", notes: "ملاحظات", album: "ألبوم الصور",
-      countdown: "يومنا المهم", quiz: "كويز عن بعض"
+      countdown: "يومنا المهم", quiz: "كويز عن بعض",
+      quran: "المصحف", surah: "المصحف", adhkar: "أذكاري"
     };
     $("#appbar-title").textContent = kind ? KINDS[kind].t : (titles[name] || "بينا");
     $("#back-btn").hidden = (name === "home" || name === "hub" || name === "me");
@@ -326,6 +328,9 @@
     if (n === "album") return renderAlbum();
     if (n === "countdown") return renderCountdownPage();
     if (n === "quiz") return renderQuiz();
+    if (n === "quran") return renderQuran();
+    if (n === "surah") return renderSurah(Number(k) || 1);
+    if (n === "adhkar") return renderAdhkar();
     if (k) return renderItems(k);
   }
 
@@ -379,9 +384,11 @@
       sb.from("daily_answers").select("user_id").eq("couple_id", S.couple.id).eq("day", todayKey()),
       sb.from("items").select("id,title,due_date").eq("couple_id", S.couple.id).eq("kind", "dates").not("due_date", "is", null).order("due_date", { ascending: true }).limit(3),
       sb.from("gratitude").select("user_id,text").eq("couple_id", S.couple.id).eq("day", todayKey()),
-      sb.from("photos").select("id,storage_path,created_at").eq("couple_id", S.couple.id).order("created_at", { ascending: true }).limit(1)
+      sb.from("photos").select("id,storage_path,created_at").eq("couple_id", S.couple.id).order("created_at", { ascending: true }).limit(1),
+      sb.from("wird").select("ayahs").eq("user_id", S.user.id).eq("day", todayKey()).maybeSingle()
     ]);
-    var m = res[0], dq = res[1], dates = res[2], gr = res[3], ph = res[4];
+    var m = res[0], dq = res[1], dates = res[2], gr = res[3], ph = res[4], wd = res[5];
+    var wirdDone = (wd && wd.data && wd.data.ayahs) || 0;
     var answered = (dq.data || []).some(function (x) { return x.user_id === S.user.id; });
     var grMine = (gr.data || []).find(function (x) { return x.user_id === S.user.id; });
     var moodMine = m.mine ? m.mine.mood : "";
@@ -444,6 +451,9 @@
         '<div class="row-item"><div class="muted small" style="margin-bottom:6px">سؤال اليوم</div>' +
           '<div class="qtext">' + esc(pick(QUESTIONS)) + "</div>" +
           '<button class="btn ' + (answered ? "btn-soft" : "btn-primary") + ' btn-block" id="go-q">' + (answered ? "شوف الإجابات" : "جاوب") + "</button></div>" +
+        '<div class="row-item"><div class="row between"><span class="muted small">وردي النهاردة</span>' +
+          '<span class="small">' + (wirdDone >= WIRD_TARGET ? "خلصت ✓" : wirdDone + " / " + WIRD_TARGET + " آيات") + "</span></div>" +
+          '<button class="btn btn-soft btn-block" id="go-wird" style="margin-top:8px">' + (wirdDone >= WIRD_TARGET ? "افتح المصحف" : "اقرا ورد النهاردة") + "</button></div>" +
         '<div class="row-item"><div class="row between"><span class="muted small">امتنان النهاردة</span>' +
           '<span class="small">' + (grMine ? "كتبته ✓" : '<span class="muted">لسه</span>') + "</span></div>" +
           (grMine ? '<div style="margin-top:6px">' + esc(grMine.text) + "</div>" : '<button class="btn btn-soft btn-block" id="go-gr" style="margin-top:8px">اكتب حاجة بشكر عليها</button>') + "</div>" +
@@ -453,6 +463,7 @@
       '<div class="sec-title">أقرب مواعيد</div>' + datesHtml;
 
     if ($("#go-mem")) $("#go-mem").addEventListener("click", function () { go("album"); });
+    if ($("#go-wird")) $("#go-wird").addEventListener("click", function () { go("quran"); });
     var chips = $("#chips");
     function paintStatus(expanded) {
       chipRow(chips, PRESETS, function (p) { return S.profile.status_text === p; }, "s", sIco, expanded);
@@ -536,7 +547,9 @@
       tile("🌱", "حاجات عايزين نعملها", cnt("wish"), "items", "wish") +
       tile("🎬", "أفلام ومسلسلات", cnt("watch"), "items", "watch") +
       tile("🗓️", "خطة الأسبوع", cnt("week"), "items", "week") +
-      tile("💗", "يومنا المهم", S.couple.important_date ? fmtDate(S.couple.important_date) : "حدد التاريخ", "countdown");
+      tile("💗", "يومنا المهم", S.couple.important_date ? fmtDate(S.couple.important_date) : "حدد التاريخ", "countdown") +
+      tile("📖", "المصحف و وردي", "١١٤ سورة · ورد يومي", "quran") +
+      tile("🤲", "أذكاري", "صباح و مساء و نوم", "adhkar");
     $("#page").innerHTML = '<div class="grid">' + tiles + "</div>";
     $$("#page .tile").forEach(function (b) {
       b.addEventListener("click", function () { go(b.getAttribute("data-nav2"), b.getAttribute("data-kind")); });
@@ -818,6 +831,262 @@
         await sb.storage.from("photos").remove([row.storage_path]);
         await sb.from("photos").delete().eq("id", id);
         refresh();
+      });
+    });
+  }
+
+
+  /* ---------- Quran + daily wird ---------- */
+  var WIRD_TARGET = 5;
+  var QIDX = null, QSUR = {}, QSEARCH = null, ADH = null;
+  function pad3(n) { return ("00" + n).slice(-3); }
+  function arNum(n) { try { return Number(n).toLocaleString("ar-EG"); } catch (e) { return String(n); } }
+  async function qIndex() {
+    if (QIDX) return QIDX;
+    var r = await fetch("quran/index.json", { cache: "force-cache" });
+    QIDX = await r.json();
+    return QIDX;
+  }
+  async function qSurah(n) {
+    if (QSUR[n]) return QSUR[n];
+    var r = await fetch("quran/s/" + pad3(n) + ".json", { cache: "force-cache" });
+    QSUR[n] = await r.json();
+    return QSUR[n];
+  }
+  var HARAKAT = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08ff]/g;
+  function normAr(t) {
+    return String(t).replace(HARAKAT, "")
+      .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627").replace(/\u0649/g, "\u064a")
+      .replace(/\u0629/g, "\u0647").replace(/\u0624/g, "\u0648").replace(/\u0626/g, "\u064a")
+      .replace(/\u0640/g, "").replace(/[^\u0621-\u064a\s]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  async function wirdToday() {
+    try {
+      var r = await sb.from("wird").select("ayahs").eq("user_id", S.user.id).eq("day", todayKey()).maybeSingle();
+      return (r.data && r.data.ayahs) || 0;
+    } catch (e) { return 0; }
+  }
+  async function wirdState() {
+    try {
+      var r = await sb.from("wird_state").select("surah,ayah").eq("user_id", S.user.id).maybeSingle();
+      return (r.data && r.data.surah) ? r.data : { surah: 1, ayah: 1 };
+    } catch (e) { return { surah: 1, ayah: 1 }; }
+  }
+  async function wirdStreak() {
+    try {
+      var r = await sb.from("wird").select("day,ayahs").eq("user_id", S.user.id).order("day", { ascending: false }).limit(90);
+      var set = {};
+      (r.data || []).forEach(function (x) { if (x.ayahs > 0) set[String(x.day).slice(0, 10)] = 1; });
+      var d = new Date(), n = 0;
+      if (!set[todayKey()]) d.setDate(d.getDate() - 1);
+      for (var i = 0; i < 400; i++) {
+        var k = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+        if (!set[k]) break;
+        n++; d.setDate(d.getDate() - 1);
+      }
+      return n;
+    } catch (e) { return 0; }
+  }
+  async function wirdAdd(count, surah, ayah) {
+    var cur = await wirdToday();
+    var up = await sb.from("wird").upsert({ user_id: S.user.id, couple_id: S.couple.id, day: todayKey(), ayahs: cur + count, surah: surah, ayah: ayah }, { onConflict: "user_id,day" });
+    if (up.error) { toast("مش اتحفظ: " + up.error.message); return false; }
+    await sb.from("wird_state").upsert({ user_id: S.user.id, couple_id: S.couple.id, surah: surah, ayah: ayah, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+    return true;
+  }
+
+  async function renderQuran() {
+    var idx = await qIndex();
+    var st = await wirdState(), done = await wirdToday(), streak = await wirdStreak();
+    var tab = "sura";
+    var names = idx.surahs.map(function (s) { return { n: s.n, name: s.name, norm: normAr(s.name) + " " + normAr(s.en || "") }; });
+
+    function suraList(q) {
+      var list = idx.surahs;
+      if (q) {
+        var nq = normAr(q);
+        list = idx.surahs.filter(function (s, i) {
+          return names[i].norm.indexOf(nq) >= 0 || String(s.n) === q;
+        });
+      }
+      if (!list.length) return '<div class="card empty">مفيش سورة بالاسم ده</div>';
+      return '<div class="list">' + list.map(function (s) {
+        return '<div class="li qrow" data-s="' + s.n + '"><div class="txt"><div class="tt">' + esc(s.name) + "</div>" +
+          '<div class="ts">' + arNum(s.ayahs) + " آية · " + (s.type === "Meccan" ? "مكية" : "مدنية") + " · الجزء " + arNum(s.juz) + "</div></div>" +
+          '<span class="qnum">' + arNum(s.n) + "</span></div>";
+      }).join("") + "</div>";
+    }
+    function juzList() {
+      return '<div class="list">' + idx.juz.map(function (j) {
+        var s = idx.surahs[j.surah - 1];
+        return '<div class="li qrow" data-j="' + j.n + '" data-s="' + j.surah + '" data-a="' + j.ayah + '"><div class="txt">' +
+          '<div class="tt">الجزء ' + arNum(j.n) + "</div>" +
+          '<div class="ts">يبدأ من ' + esc(s.name) + " · آية " + arNum(j.ayah) + "</div></div>" +
+          '<span class="qnum">' + arNum(j.n) + "</span></div>";
+      }).join("") + "</div>";
+    }
+    function wirdPanel() {
+      var pct = Math.min(100, Math.round((done / WIRD_TARGET) * 100));
+      return '<div class="card"><div class="row between"><div class="tt" style="font-weight:600">ورد النهاردة</div>' +
+        '<div class="small">' + arNum(done) + " / " + arNum(WIRD_TARGET) + " آيات</div></div>" +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="muted small" style="margin-top:10px">وقفت عند: ' + esc(idx.surahs[st.surah - 1].name) + " · آية " + arNum(st.ayah) + "</div>" +
+        (streak ? '<div class="muted small">مستمر ' + arNum(streak) + " يوم</div>" : "") +
+        '<button class="btn btn-primary btn-block" id="w-continue">كمّل من حيث وقفت</button>' +
+        '<button class="btn btn-soft btn-block" id="w-from1">ابدأ من الأول</button></div>' +
+        '<div class="card"><div class="muted small">الورد اليومي ' + arNum(WIRD_TARGET) + ' آيات. كل ما تقرا، اضغط «احفظ وردي» جوه السورة والنص هيعدّ لوحده، والمرة الجاية هتفتح على نفس المكان.</div></div>';
+    }
+    function paint() {
+      var body = tab === "sura" ? '<div class="card tight"><input id="qsearch" type="text" placeholder="دوّر على سورة…"></div><div id="qlist">' + suraList("") + "</div>"
+        : tab === "juz" ? juzList() : wirdPanel();
+      $("#qbody").innerHTML = body;
+      if (tab === "sura") {
+        var si = $("#qsearch");
+        si.addEventListener("input", function () { $("#qlist").innerHTML = suraList(si.value.trim()); bindRows(); });
+        bindRows();
+      }
+      if (tab === "wird") {
+        $("#w-continue").addEventListener("click", function () { go("surah", String(st.surah)); });
+        $("#w-from1").addEventListener("click", function () { go("surah", "1"); });
+      }
+    }
+    function bindRows() {
+      $$("#qbody .qrow").forEach(function (row) {
+        row.addEventListener("click", function () {
+          var s = row.getAttribute("data-s");
+          go("surah", s);
+        });
+      });
+    }
+    $("#page").innerHTML =
+      '<div class="qtabs">' +
+        '<button class="qtab on" data-qt="sura">السور</button>' +
+        '<button class="qtab" data-qt="juz">الأجزاء</button>' +
+        '<button class="qtab" data-qt="wird">وردي</button>' +
+      "</div>" +
+      '<div id="qbody"></div>' +
+      '<div class="tiny">نص القرآن من api.alquran.cloud (رواية حفص، المصحف العثماني) — ١١٤ سورة، ٦٢٣٦ آية.</div>';
+    $$("#page .qtab").forEach(function (b) {
+      b.addEventListener("click", function () {
+        tab = b.getAttribute("data-qt");
+        $$("#page .qtab").forEach(function (x) { x.classList.toggle("on", x === b); });
+        paint();
+      });
+    });
+    paint();
+  }
+
+  async function renderSurah(n) {
+    var idx = await qIndex();
+    var meta = idx.surahs[n - 1];
+    var s = await qSurah(n);
+    var st = await wirdState();
+    var startAyah = (st.surah === n) ? st.ayah : 1;
+    $("#appbar-title").textContent = meta.name;
+    var ayahs = s.ayahs.map(function (a) {
+      return '<p class="ayah' + (a.n === startAyah ? " here" : "") + '" id="a' + a.n + '" data-n="' + a.n + '">' + esc(a.t) +
+        ' <span class="an">' + arNum(a.n) + "</span>" + (a.s ? ' <span class="sajda">۩</span>' : "") + "</p>";
+    }).join("");
+    $("#page").innerHTML =
+      '<div class="card qhead"><div class="qname">' + esc(meta.name) + "</div>" +
+        '<div class="muted small">' + arNum(meta.ayahs) + " آية · " + (meta.type === "Meccan" ? "مكية" : "مدنية") + " · الجزء " + arNum(meta.juz) + "</div>" +
+        (startAyah > 1 ? '<button class="btn btn-soft btn-sm" id="q-jump" style="margin-top:10px">روح لعلامتي (آية ' + arNum(startAyah) + ")</button>" : "") +
+      "</div>" +
+      '<div class="qread" id="qread">' + ayahs + "</div>" +
+      '<div class="qnav">' +
+        (n > 1 ? '<button class="btn btn-soft btn-sm" data-prev="' + (n - 1) + '">السورة السابقة</button>' : "") +
+        (n < 114 ? '<button class="btn btn-soft btn-sm" data-next="' + (n + 1) + '">السورة اللي بعدها</button>' : "") +
+      "</div>" +
+      '<div class="qbar"><div class="qbar-txt" id="qbar-txt">من أول السورة</div>' +
+        '<button class="btn btn-primary btn-sm" id="qsave">احفظ وردي</button></div>';
+
+    if ($("#q-jump")) $("#q-jump").addEventListener("click", function () {
+      var el = $("#a" + startAyah);
+      if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+    $$("#page [data-prev],#page [data-next]").forEach(function (b) {
+      b.addEventListener("click", function () { go("surah", b.getAttribute("data-prev") || b.getAttribute("data-next")); });
+    });
+
+    var curAyah = startAyah;
+    function topAyah() {
+      var best = curAyah, bestTop = -1e9;
+      var els = $$("#qread .ayah");
+      for (var i = 0; i < els.length; i++) {
+        var t = els[i].getBoundingClientRect().top;
+        if (t <= 140 && t > bestTop) { bestTop = t; best = Number(els[i].getAttribute("data-n")); }
+      }
+      return best;
+    }
+    var onScroll = function () {
+      var a = topAyah();
+      if (a !== curAyah) {
+        curAyah = a;
+        var read = Math.abs(curAyah - startAyah) + 1;
+        var t = $("#qbar-txt");
+        if (t) t.textContent = "هتحفظ " + arNum(read) + " آية · لآية " + arNum(curAyah);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    S.qScroll = onScroll;
+    $("#qsave").addEventListener("click", async function () {
+      var read = Math.abs(curAyah - startAyah) + 1;
+      var ok = await wirdAdd(read, n, curAyah);
+      if (ok) {
+        toast("اتحفظ: " + arNum(read) + " آية من " + meta.name);
+        go("quran");
+      }
+    });
+  }
+
+  async function renderAdhkar() {
+    if (!ADH) {
+      var r = await fetch("adhkar.json", { cache: "force-cache" });
+      ADH = await r.json();
+    }
+    var key = "adh-" + todayKey();
+    var counts = {};
+    try { counts = JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) { counts = {}; }
+    function save() { try { localStorage.setItem(key, JSON.stringify(counts)); } catch (e) {} }
+    var tab = ADH.categories[0].id;
+    function body() {
+      var cat = ADH.categories.filter(function (c) { return c.id === tab; })[0];
+      return '<div class="list">' + cat.items.map(function (it, i) {
+        var id = cat.id + "-" + i;
+        var c = counts[id] || 0;
+        var done = c >= it.r;
+        return '<div class="li adh' + (done ? " done" : "") + '" data-id="' + id + '" data-r="' + it.r + '">' +
+          '<div class="txt"><div class="adh-t">' + esc(it.t) + "</div>" +
+          (it.r > 1 ? '<div class="ts">تتقال ' + arNum(it.r) + " مرات</div>" : "") + "</div>" +
+          '<button class="adh-btn' + (done ? " on" : "") + '">' + (done ? "✓" : arNum(c) + "/" + arNum(it.r)) + "</button></div>";
+      }).join("") + "</div>";
+    }
+    $("#page").innerHTML =
+      '<div class="qtabs">' + ADH.categories.map(function (c) {
+        return '<button class="qtab' + (c.id === tab ? " on" : "") + '" data-at="' + c.id + '">' + esc(c.title) + "</button>";
+      }).join("") + "</div>" +
+      '<div id="abody">' + body() + "</div>" +
+      '<div class="tiny">الأذكار من حصن المسلم — hisnmuslim.com/api/ar</div>';
+    function bind() {
+      $$("#abody .li.adh").forEach(function (row) {
+        var btn = row.querySelector(".adh-btn");
+        btn.addEventListener("click", function () {
+          var id = row.getAttribute("data-id"), r = Number(row.getAttribute("data-r"));
+          var c = (counts[id] || 0) + 1;
+          if (c > r) c = r;
+          counts[id] = c; save();
+          if (c >= r) { row.classList.add("done"); btn.classList.add("on"); btn.textContent = "✓"; }
+          else btn.textContent = arNum(c) + "/" + arNum(r);
+        });
+      });
+    }
+    bind();
+    $$("#page .qtab").forEach(function (b) {
+      b.addEventListener("click", function () {
+        tab = Number(b.getAttribute("data-at"));
+        $$("#page .qtab").forEach(function (x) { x.classList.toggle("on", x === b); });
+        $("#abody").innerHTML = body();
+        bind();
       });
     });
   }
