@@ -25,7 +25,7 @@
     "إيه اللي بيضحّكك فيّ؟", "إيه أحلى كلمة سمعتها مني؟",
     "إيه الحاجة اللي نفسك أقولها لك أكتر؟", "إيه اليوم اللي نفسك تعيده تاني معايا؟",
     "إيه أكتر حاجة بتفتخر بيها في نفسك؟", "إيه اللي بيزعّلك فيّ من غير ما تقول؟",
-    "لو كتبت رسالة لنفسك بعد ١٠ سنين، هتقول إيه؟", "إيه أكتر حاجة بتحب نعملها مع بعض؟",
+    "لو كتبت رسالة لنفسك بعد 10 سنين، هتقول إيه؟", "إيه أكتر حاجة بتحب نعملها مع بعض؟",
     "إيه الحاجة اللي نفسك أكون فاهماك فيها أكتر؟", "إيه أكتر حاجة بتحبها في يومك؟",
     "إيه أول انطباع أخدته عني؟ واتغيّر؟", "إيه اللي بتحس إنه ناقص بينا؟",
     "لو عندنا يوم كامل فاضي، هنعمله إيه؟", "إيه أكتر حاجة بتخليك تحس بالأمان معايا؟",
@@ -560,9 +560,9 @@
     var focusHtml =
       '<div class="card focus">' +
         '<div class="row between"><div class="card-title">صلواتنا</div>' +
-          '<div class="pg-count" id="pme-n">' + arNum(pCount(prMine)) + " من ٥</div></div>" +
+          '<div class="pg-count" id="pme-n">' + arNum(pCount(prMine)) + " من 5</div></div>" +
         '<div id="hp">' + prayerGrid(prMine, true) + "</div>" +
-        '<div class="partner-line"><span class="muted small">' + esc(partnerName) + '</span><span class="pg-count">' + arNum(pCount(prTheirs)) + " من ٥</span></div>" +
+        '<div class="partner-line"><span class="muted small">' + esc(partnerName) + '</span><span class="pg-count">' + arNum(pCount(prTheirs)) + " من 5</span></div>" +
         prayerGrid(prTheirs, false, "mini") +
       "</div>";
 
@@ -1091,14 +1091,14 @@
     var pname = (S.partner && S.partner.display_name) || "شريكك";
     var me = {};
     PRAYERS.forEach(function (p) { me[p.k] = !!(d.mine && d.mine[p.k]); });
-    function countText() { return arNum(pCount(me)) + " من ٥"; }
+    function countText() { return arNum(pCount(me)) + " من 5"; }
     $("#page").innerHTML =
       '<div class="card"><div class="row between"><div class="tt" style="font-weight:600">أنا</div>' +
         '<div class="pg-count"><span id="pme-n">' + countText() + "</span>" +
         (d.meStreak ? ' <span class="muted">· ' + streakText(d.meStreak) + "</span>" : "") + "</div></div>" +
         '<div id="pme">' + prayerGrid(me, true) + "</div></div>" +
       '<div class="card"><div class="row between"><div class="tt" style="font-weight:600">' + esc(pname) + "</div>" +
-        '<div class="pg-count">' + arNum(pCount(d.theirs)) + " من ٥" +
+        '<div class="pg-count">' + arNum(pCount(d.theirs)) + " من 5" +
         (d.themStreak ? ' <span class="muted">· ' + streakText(d.themStreak) + "</span>" : "") + "</div></div>" +
         prayerGrid(d.theirs, false) + "</div>" +
       '<div class="card"><div class="muted small">بضغطة على كل صلاة صليتها النهاردة، وكل واحد بيشوف صلوات التاني من غير كلام. مفيش تعليق ولا تقييم، ولو غلطت اضغط تاني تتشال.</div></div>';
@@ -1387,7 +1387,7 @@
       var du = ((res[1] && res[1].data) || []).filter(function (x) { return x.user_id !== S.user.id && x.text; })[0];
       if (du) out.push({ ts: du.updated_at, ico: "🕊️", t: "دعوة من " + pname, s: du.text.length > 60 ? du.text.slice(0, 60) + "…" : du.text });
       var pr = ((res[2] && res[2].data) || []).filter(function (x) { return x.user_id !== S.user.id; })[0];
-      if (pr && pCount(pr) > 0 && pr.updated_at) out.push({ ts: pr.updated_at, ico: "🕌", t: pname + " علّم صلواته النهاردة", s: arNum(pCount(pr)) + " من ٥" });
+      if (pr && pCount(pr) > 0 && pr.updated_at) out.push({ ts: pr.updated_at, ico: "🕌", t: pname + " علّم صلواته النهاردة", s: arNum(pCount(pr)) + " من 5" });
       var wd = ((res[3] && res[3].data) || []).filter(function (x) { return x.user_id !== S.user.id; })[0];
       if (wd && wd.ayahs > 0 && wd.updated_at) out.push({ ts: wd.updated_at, ico: "📿", t: pname + " قرا من وردنا", s: arNum(wd.ayahs) + " آيات النهاردة" });
     } catch (e) {}
@@ -1528,7 +1528,7 @@
       var pname = (S.partner && S.partner.display_name) || "شريكك";
       if (!sh) {
         return '<div class="card"><div class="tt" style="font-weight:600">وردنا</div>' +
-          '<div class="muted small" style="margin-top:6px">ورد واحد للاتنين: ٥ آيات كل يوم من نفس المكان، وكل واحد بيشوف التاني وقف عند فين.</div>' +
+          '<div class="muted small" style="margin-top:6px">ورد واحد للاتنين: 5 آيات كل يوم من نفس المكان، وكل واحد بيشوف التاني وقف عند فين.</div>' +
           '<button class="btn btn-primary btn-block" id="ws-start" style="margin-top:12px">ابدأ وردنا من الفاتحة</button></div>';
       }
       var target = sh.target || WIRD_TARGET;
