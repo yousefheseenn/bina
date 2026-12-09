@@ -432,3 +432,27 @@ html{scroll-behavior:smooth}
 .hsec{margin:9px 10px 4px;font-size:11px}
 .ht{font-size:12.5px}
 .hs{font-size:10.5px}
+
+/* ===== palette: warm rose only ===== */
+body{background:
+  radial-gradient(85% 60% at 88% -6%, #ffd8e2 0%, rgba(255,216,226,0) 62%),
+  radial-gradient(82% 55% at 0% 8%, #ffcbd9 0%, rgba(255,203,217,0) 60%),
+  radial-gradient(95% 62% at 55% 102%, #f9dfe7 0%, rgba(249,223,231,0) 66%),
+  radial-gradient(60% 40% at 12% 66%, #f7d3de 0%, rgba(247,211,222,0) 62%),
+  #f8eef2;
+}
+.aurora i:nth-child(1){background:radial-gradient(circle at 40% 40%,rgba(255,150,180,.55),rgba(255,150,180,0) 64%)}
+.aurora i:nth-child(2){background:radial-gradient(circle at 50% 50%,rgba(242,158,188,.5),rgba(242,158,188,0) 66%)}
+.aurora i:nth-child(3){background:radial-gradient(circle at 50% 50%,rgba(255,192,206,.55),rgba(255,192,206,0) 66%)}
+.aurora i:nth-child(4){background:radial-gradient(circle at 50% 50%,rgba(232,172,196,.45),rgba(232,172,196,0) 68%)}
+
+/* ===== settings rows ===== */
+.hrow2{display:flex;align-items:center;gap:8px;width:100%;padding:7px 12px;border-top:1px solid rgba(43,36,39,.06);background:transparent;font:inherit;color:var(--ink);text-align:start;min-height:42px}
+.hrow2:first-child{border-top:0}
+.hrow2.asbtn{cursor:pointer;border:0}
+.hrow2 .hs{margin-inline-start:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+.hinput{flex:1;min-width:0;border:0;background:rgba(255,255,255,.72);border-radius:10px;padding:7px 10px;font:inherit;font-size:12.5px;color:var(--ink)}
+.hact{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:7px 13px;font:inherit;font-size:12px;font-weight:650;cursor:pointer;flex:none}
+.hact.ghost{background:rgba(255,255,255,.85);color:var(--accent)}
+.hact.on{background:var(--accent);color:#fff}
+body.calm *{animation:none!important;transition:none!important}
