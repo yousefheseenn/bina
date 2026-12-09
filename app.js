@@ -882,7 +882,9 @@
       "<h2>" + esc(S.profile.display_name || "") + "</h2>" +
       '<div class="muted small">مربوط مع ' + esc((S.partner && S.partner.display_name) || "شريكك") + "</div></div>" +
       '<div class="list">' +
-        '<div class="li"><div class="txt"><div class="tt">كود الربط</div></div><span class="big-code small">' + esc(S.couple.invite_code) + "</span></div>" +
+        '<div class="li"><div class="txt"><div class="tt">كود الربط</div><div class="ts">ابعته لشريكك يدخله عند الربط</div></div>' +
+          '<div class="row" style="gap:8px;align-items:center"><span class="big-code small">' + esc(S.couple.invite_code) + "</span>" +
+          '<button class="btn btn-soft btn-sm" id="me-copy">انسخ</button></div></div>" +
         '<div class="li" id="me-cd"><div class="txt"><div class="tt">يومنا المهم</div><div class="ts">' +
           (S.couple.important_date ? esc(fmtDate(S.couple.important_date)) : "لسه محددناش") + "</div></div></div>" +
         '<div class="li"><div class="txt"><div class="tt">عناصر مشتركة</div></div><span class="muted">' + (counts.count || 0) + "</span></div>" +
@@ -891,6 +893,18 @@
       '<button class="btn btn-soft btn-block" id="me-unpair" style="margin-bottom:10px">إلغاء الربط</button>' +
       '<button class="btn btn-link btn-block" id="me-out">خروج من الحساب</button>';
     $("#me-cd").addEventListener("click", function () { go("countdown"); });
+    var cp = $("#me-copy");
+    if (cp) cp.addEventListener("click", async function () {
+      var code = String(S.couple.invite_code || "");
+      var txt = "كود بينا بتاعنا: " + code + "\nادخله في تطبيق بينا عشان نتربط: " + location.origin + location.pathname;
+      try {
+        if (navigator.share) { await navigator.share({ text: txt }); return; }
+        await navigator.clipboard.writeText(txt); toast("اتنسخ، ابعته لشريكك");
+      } catch (e) {
+        try { await navigator.clipboard.writeText(txt); toast("اتنسخ، ابعته لشريكك"); }
+        catch (e2) { toast("الكود: " + code); }
+      }
+    });
     $("#me-out").addEventListener("click", doSignOut);
     var mu = $("#me-unpair"); if (mu) mu.addEventListener("click", openUnpair);
   }
