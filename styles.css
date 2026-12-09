@@ -309,3 +309,40 @@ html{scroll-behavior:smooth}
 /* presence dot */
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:rgba(120,100,110,.28);margin-inline-end:6px;vertical-align:middle}
 .dot.on{background:#43a35b;box-shadow:0 0 0 3px rgba(67,163,91,.18)}
+
+/* ---------- صلواتنا ---------- */
+.pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.pray{display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px 3px 9px;border-radius:18px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.82);font:inherit;color:var(--ink);cursor:pointer;transition:transform .16s ease,background .18s ease,box-shadow .18s ease}
+.pray .pmark{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(120,100,110,.32);display:grid;place-items:center;font-size:13px;line-height:1;color:transparent;transition:background .18s ease,border-color .18s ease}
+.pray .pt{font-size:11px;color:var(--muted);font-weight:600;line-height:1.2}
+.pray.on{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.6))}
+.pray.on .pmark{border-color:transparent;background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;box-shadow:0 6px 14px rgba(168,71,92,.26)}
+.pray.on .pt{color:var(--accent)}
+.pray:active{transform:scale(.96)}
+.pray[disabled]{cursor:default}
+.pray[disabled]:active{transform:none}
+.pgrid.mini{gap:6px;margin-top:10px}
+.pgrid.mini .pray{padding:7px 2px 6px;border-radius:14px;gap:5px}
+.pgrid.mini .pmark{width:21px;height:21px;font-size:11px}
+.pgrid.mini .pt{font-size:10px}
+
+/* ---------- وردنا / آية اليوم ---------- */
+.qinline{padding:8px 16px 12px}
+.qsec{font-size:12.5px;font-weight:600;color:var(--accent);margin:12px 0 2px}
+.qinline .ayah{font-size:19px;line-height:2.05;margin:0 0 10px}
+.ayah-card{display:block;width:100%;text-align:start;border:1px solid var(--glass-line);border-radius:var(--r);padding:18px;font:inherit;color:var(--ink);cursor:pointer}
+.ayah-day-t{font-size:17px;line-height:1.95;margin:8px 0 10px;text-align:justify}
+.dua-text{margin-top:8px;font-size:15px;line-height:1.9}
+
+/* ---------- عدّاد ---------- */
+.cnt-card{padding:26px 18px}
+.cnt-num{font-size:52px;font-weight:700;line-height:1.1;color:var(--accent);letter-spacing:-1px}
+
+/* ---------- الإشعارات ---------- */
+#appbar .bell{position:relative}
+.bell-dot{position:absolute;top:-5px;inset-inline-end:-5px;min-width:19px;height:19px;border-radius:99px;background:#d6455a;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px;box-shadow:0 4px 10px rgba(214,69,90,.45);line-height:1}
+.nudge-card{background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.58));border-color:rgba(255,255,255,.95)}
+.nudge-t{font-weight:600;font-size:15px}
+.nf{display:flex;gap:12px;align-items:flex-start}
+.nf .nf-ico{width:36px;height:36px;border-radius:13px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.85);display:grid;place-items:center;font-size:16px;flex:none}
+.nf.fresh .tt{color:var(--accent)}
