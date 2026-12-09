@@ -161,7 +161,7 @@ textarea{resize:vertical;min-height:70px}
 .album{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
 .album figure{margin:0;position:relative;border-radius:16px;overflow:hidden;aspect-ratio:1;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.7)}
 .album img{width:100%;height:100%;object-fit:cover;display:block}
-.album .rm{position:absolute;top:5px;inset-inline-end:5px;background:rgba(42,32,36,.5);color:#fff;border:0;border-radius:50%;width:22px;height:22px;font-size:12px;line-height:1;cursor:pointer}
+.album .rm{position:absolute;top:7px;inset-inline-start:7px;z-index:2;background:rgba(255,255,255,.82);color:var(--ink);border:1px solid rgba(255,255,255,.9);border-radius:50%;width:24px;height:24px;font-size:13px;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(58,38,48,.18)}
 .upload{display:block;text-align:center;position:relative;overflow:hidden}
 
 /* add bar */
