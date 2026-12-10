@@ -738,3 +738,35 @@ input:focus,textarea:focus,select:focus{outline:3px solid var(--block);outline-o
   font-family:var(--font);font-weight:800;font-size:13px;background:var(--ink);color:#FFF7E8;
   border:2px solid var(--ink);border-radius:999px;padding:6px 16px;cursor:pointer;
 }
+
+/* v85 — الألعاب و المصحف على نفس الورق */
+.vhead,.gbig,.round,.vref,.qrow,.qinline,.pg-count,.field,.row-item,.inline-add{
+  font-family:var(--font)!important;
+}
+.vhead{font-weight:800!important;color:var(--ink)!important}
+.vopts{gap:10px!important}
+.vopt{
+  background:var(--card)!important;border:2px solid var(--ink)!important;border-radius:16px!important;
+  box-shadow:3px 3px 0 var(--ink)!important;font-weight:700!important;color:var(--ink)!important;
+  padding:13px 14px!important;line-height:1.8!important;transition:transform .1s ease, box-shadow .1s ease;
+}
+.vopt:active{transform:translate(3px,3px)!important;box-shadow:0 0 0 var(--ink)!important}
+.vopt.ok,.vopt[data-state="ok"]{background:var(--block)!important;border-color:var(--ink)!important}
+.vopt.no,.vopt[data-state="no"]{background:#FFDCE6!important;border-color:var(--ink)!important}
+.vref{color:var(--muted)!important;font-weight:700}
+.gbig{font-weight:800!important;color:var(--ink)!important}
+.round{background:var(--sun)!important;border:2px solid var(--ink)!important;border-radius:999px!important;font-weight:800!important;color:var(--ink)!important;padding:2px 10px}
+.pg-count,.field,.row-item,.inline-add{
+  background:#fff!important;border:2px solid var(--ink)!important;border-radius:14px!important;color:var(--ink)!important;
+}
+.qtabs{gap:8px!important}
+.qrow{border:2px solid var(--ink)!important;border-radius:16px!important;background:var(--card)!important;box-shadow:2px 2px 0 var(--ink)!important}
+.hero{
+  background:var(--card)!important;border:2px solid var(--ink)!important;border-radius:18px!important;
+  box-shadow:var(--shadow-sm)!important;background-image:none!important;
+}
+.hero .txt,.hero h2{color:var(--ink)!important}
+.mcard,.card.round-card{border:2px solid var(--ink)!important;border-radius:16px!important;background:var(--card)!important;box-shadow:2px 2px 0 var(--ink)!important}
+.wdot{border:2px solid var(--ink)!important;border-radius:6px!important}
+.wdot.on{background:var(--block)!important}
+.xbtn{border:2px solid var(--ink)!important;border-radius:50%!important;background:var(--card)!important;box-shadow:2px 2px 0 var(--ink)!important;color:var(--ink)!important}
