@@ -51,7 +51,7 @@
     memories: { t: "ذكرياتنا", ico: "📸", sub: "سجل بالتاريخ", ph: "ذكرى…", date: true }
   };
 
-  var APP_V = "75";
+  var APP_V = "76";
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { try { showDebugBar(); } catch (e) {} });
   else setTimeout(function () { try { showDebugBar(); } catch (e) {} }, 0);
   window.__lastErr = window.__lastErr || "";
@@ -253,38 +253,58 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast("اتنسخ"); }, function () { toast(t); });
     else toast(t);
   }
-  function openUnpair() { $("#sheet-unpair").hidden = false; }
+  function openUnpair() {
+    if (!_unpairPartial) {
+      var n = $("#unpair-note"); if (n) { n.hidden = true; n.textContent = ""; }
+      var b = $("#unpair-go"); if (b) b.textContent = "أيوه، الغي الربط وامسح المساحة";
+    }
+    $("#sheet-unpair").hidden = false;
+  }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   // يمسح كل صور المساحة صفحة صفحة، وبيرجع بعدد اللي اتمسح والباقي (لازم يبقى صفر)
   async function purgePhotos(cid) {
     var bucket = sb.storage.from("photos");
     var removed = 0;
+    // أي فشل بيطلع ومعاه عدد اللي اتمسح قبل ما يوقف، عشان الرسالة تقول الحقيقة
+    function fail(e) { var x = new Error((e && e.message) || String(e)); x.removed = removed; throw x; }
     for (var round = 0; round < 80; round++) {
-      var ls = await bucket.list(cid, { limit: 100 });
-      if (ls.error) throw ls.error;
+      var ls = await bucket.list(cid, { limit: 100 }).catch(fail);
+      if (ls.error) fail(ls.error);
       var names = (ls.data || []).map(function (f) { return f && f.name; }).filter(Boolean);
       if (!names.length) return { removed: removed, left: 0 };
-      var rm = await bucket.remove(names.map(function (n) { return cid + "/" + n; }));
-      if (rm.error) throw rm.error;
+      var rm = await bucket.remove(names.map(function (n) { return cid + "/" + n; })).catch(fail);
+      if (rm.error) fail(rm.error);
       var done = (rm.data || []).length;
       removed += done;
-      if (!done) throw new Error("remove-returned-nothing");
+      if (!done) fail(new Error("remove-returned-nothing"));
     }
-    var chk = await bucket.list(cid, { limit: 100 });
-    if (chk.error) throw chk.error;
+    var chk = await bucket.list(cid, { limit: 100 }).catch(fail);
+    if (chk.error) fail(chk.error);
     return { removed: removed, left: (chk.data || []).length };
   }
   async function purgePhotosWithRetry(cid) {
-    var last = "";
+    var last = "", removed = 0;
     for (var i = 0; i < 3; i++) {
       try {
         var r = await purgePhotos(cid);
-        if (r.left === 0) return { ok: true, removed: r.removed };
+        removed += r.removed;
+        if (r.left === 0) return { ok: true, removed: removed };
         last = "فاضل " + arNum(r.left) + " ملف";
-      } catch (e) { last = (e && e.message) || String(e); }
+      } catch (e) {
+        removed += (e && e.removed) || 0;
+        last = (e && e.message) || String(e);
+      }
       if (i < 2) await sleep(600 + i * 800);
     }
-    return { ok: false, err: last };
+    return { ok: false, err: last, removed: removed };
+  }
+  var _unpairPartial = 0;
+  function showUnpairNote(msg, retry) {
+    var n = $("#unpair-note");
+    if (n) { n.textContent = msg; n.hidden = false; }
+    var b = $("#unpair-go");
+    if (b) b.textContent = retry ? "جرّب تاني، هيكمّل من مكانه" : "أيوه، الغي الربط وامسح المساحة";
+    $("#sheet-unpair").hidden = false;
   }
   async function doUnpair() {
     $("#sheet-unpair").hidden = true;
@@ -294,9 +314,14 @@
       toast("بنمسح الصور من التخزين…");
       purge = await purgePhotosWithRetry(cid);
       if (!purge.ok) {
-        toast("الصور مش اتأكدنا إنها اتمسحت (" + purge.err + "). مفيش حاجة اتمسحت، جرّب تاني.");
+        _unpairPartial += purge.removed || 0;
+        showUnpairNote(purge.removed
+          ? "إلغاء الربط ما كملش. اتمسح " + arNum(purge.removed) + " صورة من التخزين، والباقي لسه موجود، وانتوا لسه مربوطين. جرّب تاني وهيكمّل من مكانه."
+          : "إلغاء الربط ما كملش، ومفيش صور اتمسحت. انتوا لسه مربوطين. جرّب تاني.", true);
+        toast("إلغاء الربط ما كملش");
         return;
       }
+      _unpairPartial = 0;
     }
     var r = await sb.rpc("unpair");
     if (r.error) return toast("مش اتعمل: " + errMsg(r.error));
