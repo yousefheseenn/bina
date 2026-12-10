@@ -539,3 +539,7 @@ input[type=date]:focus,input[type=number]:focus,textarea:focus{
 .hgames summary{min-height:35px}
 
 .unpair-warn{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,236,234,.9);color:var(--danger);font-size:13px;line-height:1.7}
+
+#reserr,#bootfail{position:fixed;left:0;right:0;z-index:99999;padding:9px 12px;background:#b04a41;color:#fff;font-size:12px;line-height:1.65;text-align:center;direction:rtl}
+#reserr{top:0;display:none}
+#bootfail{top:0}
