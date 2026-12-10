@@ -51,7 +51,7 @@
     memories: { t: "ذكرياتنا", ico: "📸", sub: "سجل بالتاريخ", ph: "ذكرى…", date: true }
   };
 
-  var APP_V = "83";
+  var APP_V = "84";
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { try { showDebugBar(); } catch (e) {} });
   else setTimeout(function () { try { showDebugBar(); } catch (e) {} }, 0);
   window.__lastErr = window.__lastErr || "";
@@ -70,6 +70,33 @@
     try { return new URL("./", location.href).href; } catch (e2) {}
     return "./";
   })();
+  // لو السيرفر عنده نسخة أحدث من اللي شغالة، بنقول له بدل ما يفضل على نسخة قديمة من الكاش
+  function checkUpdate() {
+    try {
+      fetch(ASSET_BASE + "ver.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).then(function (d) {
+        if (!d || !d.v) return;
+        if (Number(d.v) <= Number(APP_V)) return;
+        showUpdateBar(Number(d.v));
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function showUpdateBar(v) {
+    try {
+      if (document.getElementById("updbar")) return;
+      var el = document.createElement("div");
+      el.id = "updbar";
+      el.innerHTML = '<span>في نسخة أحدث (' + v + ')</span><button type="button">حدّث</button>';
+      el.querySelector("button").addEventListener("click", function () {
+        var u = location.href.replace(/[?&]r=\d+/, "");
+        location.replace(u + (u.indexOf("?") > -1 ? "&" : "?") + "r=" + Date.now());
+      });
+      (document.body || document.documentElement).appendChild(el);
+    } catch (e) {}
+  }
+  setTimeout(function () { try { checkUpdate(); } catch (e) {} }, 4000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { try { checkUpdate(); } catch (e) {} } });
   function showResErr(msg) {
     try {
       var el = document.getElementById("reserr");
