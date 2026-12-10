@@ -51,7 +51,7 @@
     memories: { t: "ذكرياتنا", ico: "📸", sub: "سجل بالتاريخ", ph: "ذكرى…", date: true }
   };
 
-  var APP_V = "80";
+  var APP_V = "81";
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { try { showDebugBar(); } catch (e) {} });
   else setTimeout(function () { try { showDebugBar(); } catch (e) {} }, 0);
   window.__lastErr = window.__lastErr || "";
@@ -85,6 +85,13 @@
   function noteResErr(msg) {
     try { window.__lastErr = msg + " @ " + new Date().toLocaleTimeString("ar-EG"); } catch (e) {}
     showResErr(msg);
+  }
+  function jget(path) {
+    var full = /^https?:/i.test(path) ? path : (ASSET_BASE + path);
+    return fetch(full, { cache: "force-cache" }).then(function (r) {
+      if (!r || !r.ok) throw resErr(path, r ? r.status : 0);
+      return r.json().catch(function () { throw resErr(path, "الملف مش JSON"); });
+    }, function (e) { throw resErr(path, 0); });
   }
   function resErr(path, code) {
     var m = code ? ("فشل تحميل " + path + " — " + code) : ("فشل تحميل " + path + " — الشبكة");
@@ -1976,20 +1983,17 @@
   function arNum(n) { try { return Number(n).toLocaleString("en-US"); } catch (e) { return String(n); } }
   async function qIndex() {
     if (QIDX) return QIDX;
-    var r = await fetch(ASSET_BASE + "quran/index.json", { cache: "force-cache" });
-    QIDX = await r.json();
+    QIDX = await jget("quran/index.json");
     return QIDX;
   }
   async function qSurah(n) {
     if (QSUR[n]) return QSUR[n];
-    var r = await fetch(ASSET_BASE + "quran/s/" + pad3(n) + ".json", { cache: "force-cache" });
-    QSUR[n] = await r.json();
+    QSUR[n] = await jget("quran/s/" + pad3(n) + ".json");
     return QSUR[n];
   }
   async function qSearchIndex() {
     if (QSEARCH) return QSEARCH;
-    var r = await fetch(ASSET_BASE + "quran/search.json", { cache: "force-cache" });
-    QSEARCH = await r.json();
+    QSEARCH = await jget("quran/search.json");
     return QSEARCH;
   }
   var HARAKAT = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08ff]/g;
@@ -2312,8 +2316,7 @@
 
   async function renderAdhkar() {
     if (!ADH) {
-      var r = await fetch(ASSET_BASE + "adhkar.json", { cache: "force-cache" });
-      ADH = await r.json();
+      ADH = await jget("adhkar.json");
     }
     var key = "adh-" + todayKey();
     var counts = {};
