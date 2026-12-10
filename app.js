@@ -51,7 +51,7 @@
     memories: { t: "ذكرياتنا", ico: "📸", sub: "سجل بالتاريخ", ph: "ذكرى…", date: true }
   };
 
-  var APP_V = "84";
+  var APP_V = "85";
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { try { showDebugBar(); } catch (e) {} });
   else setTimeout(function () { try { showDebugBar(); } catch (e) {} }, 0);
   window.__lastErr = window.__lastErr || "";
@@ -461,7 +461,7 @@
   function startApp() {
     showScreen("app");
     $("#set-code").textContent = S.couple.invite_code;
-    $("#set-name").value = S.profile.display_name || "";
+    $("#set-name").value = niceName(S.profile.display_name);
     if (S.couple.important_date) $("#set-date").value = S.couple.important_date;
     if (S.couple.important_label) $("#set-date-label").value = S.couple.important_label;
     if (!S.bound) { bindApp(); S.bound = true; }
@@ -658,7 +658,18 @@
     var r = await sb.from("game_scores").select("user_id,score,total,moves,ms").eq("couple_id", S.couple.id).eq("game", game).eq("round", dayIndex());
     return r.data || [];
   }
-  function partnerName2() { return (S.partner && S.partner.display_name) || "شريكك"; }
+  function looksLikeId(n) {
+    var t = String(n || "").trim();
+    if (!t) return true;
+    if (/^\+?[0-9][0-9\s()-]{5,}$/.test(t)) return true;
+    if (/@phone\.bina\.app$/i.test(t)) return true;
+    if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t)) return true;
+    return false;
+  }
+  function niceName(n) { return looksLikeId(n) ? "" : String(n).trim(); }
+  function pName() { return niceName(S.partner && S.partner.display_name) || "شريكك"; }
+  function myName() { return niceName(S.profile && S.profile.display_name) || "انت"; }
+  function partnerName2() { return pName(); }
 
   async function renderVerseGame() {
     var pg = $("#page");
@@ -1054,7 +1065,7 @@
     var pRows = (res[7] && res[7].data) || [];
     var prMine = pRows.filter(function (x) { return x.user_id === S.user.id; })[0] || null;
     var prTheirs = pRows.filter(function (x) { return x.user_id !== S.user.id; })[0] || null;
-    var partnerName = (S.partner && S.partner.display_name) || "شريكك";
+    var partnerName = pName();
     var nuRow = (res[8] && res[8].data && res[8].data[0]) || null;
     var duaRows = (res[9] && res[9].data) || [];
     var duaTheirs = duaRows.filter(function (x) { return x.user_id !== S.user.id && x.text; })[0] || null;
@@ -1116,7 +1127,7 @@
         "</div>" +
         '<div class="card duo-card">' +
           '<div class="duo-label"><span class="dot' + (isOnline(S.partner && S.partner.last_seen) ? " on" : "") + '"></span>' +
-            esc((S.partner && S.partner.display_name) || "شريكك") + " دلوقتي</div>" +
+            esc(pName()) + " دلوقتي</div>" +
           '<div class="duo-status">' + statusLine() + "</div>" +
           '<div class="duo-time">' + esc(presenceText(S.partner && S.partner.last_seen)) + "</div>" +
         "</div>" +
@@ -1419,7 +1430,7 @@
       '<div class="chips" id="chips"></div>' +
       '<div class="inline-add"><input id="status-custom" type="text" maxlength="60" placeholder="أو اكتب حاجة تانية…">' +
       '<button class="btn btn-primary btn-sm" id="status-set">حدد</button></div></div>' +
-      '<div class="card tight"><div class="row between"><span class="muted small">' + esc((S.partner && S.partner.display_name) || "شريكك") + " دلوقتي</span><span>" + statusLine() + "</span></div></div>";
+      '<div class="card tight"><div class="row between"><span class="muted small">' + esc(pName()) + " دلوقتي</span><span>" + statusLine() + "</span></div></div>";
     var chips = $("#chips");
     chips.innerHTML = PRESETS.map(function (p) { return '<button class="chip' + (S.profile.status_text === p ? " on" : "") + '" data-s="' + esc(p) + '">' + sIco(p) + " " + esc(p) + "</button>"; }).join("");
     Array.prototype.forEach.call(chips.children, function (b) { b.addEventListener("click", function () { setStatus(b.getAttribute("data-s")); }); });
@@ -1432,7 +1443,7 @@
     $("#page").innerHTML = '<div class="card"><div class="cd-label">مزاجي النهاردة</div>' +
       '<div class="status-big">' + (mine ? esc(mine) : "لسه محددتش") + "</div>" +
       '<div class="chips" id="mood-chips"></div></div>' +
-      '<div class="card tight"><div class="row between"><span class="muted small">' + esc((S.partner && S.partner.display_name) || "شريكك") + "</span>" +
+      '<div class="card tight"><div class="row between"><span class="muted small">' + esc(pName()) + "</span>" +
       '<span>' + (m.theirs ? esc(m.theirs.mood) : '<span class="muted">لسه محددش</span>') + "</span></div></div>";
     var mc = $("#mood-chips");
     mc.innerHTML = MOODS.map(function (o) {
@@ -1452,12 +1463,12 @@
     if (!mine) {
       html += '<textarea id="q-input" rows="3" placeholder="اكتب إجابتك…"></textarea><button class="btn btn-primary btn-block" id="q-save">ابعتها</button>';
       if (theirs) {
-        html += '<div class="muted small" style="margin-top:14px">' + esc((S.partner && S.partner.display_name) || "شريكك") + " جاوب:</div>";
+        html += '<div class="muted small" style="margin-top:14px">' + esc(pName()) + " جاوب:</div>";
         html += "<div>" + esc(theirs.answer) + "</div>";
       }
     } else {
       html += '<div class="muted small">إجابتك</div><div style="margin-bottom:6px">' + esc(mine.answer) + "</div>";
-      html += '<div class="muted small" style="margin-top:12px">' + esc((S.partner && S.partner.display_name) || "شريكك") + "</div>";
+      html += '<div class="muted small" style="margin-top:12px">' + esc(pName()) + "</div>";
       html += theirs ? "<div>" + esc(theirs.answer) + "</div>" : '<div class="muted">مستنيينه يجاوب…</div>';
     }
     html += "</div>";
@@ -1482,7 +1493,7 @@
       '<div class="muted small" style="margin-bottom:8px">شكراً على…</div>' +
       '<textarea id="gr-input" rows="3" placeholder="اكتب حاجة بشكر عليها النهاردة">' + (mine ? esc(mine.text) : "") + "</textarea>" +
       '<button class="btn btn-primary btn-block" id="gr-save">' + (mine ? "تعديل" : "حفظ") + "</button></div>" +
-      '<div class="card tight"><div class="muted small">' + esc((S.partner && S.partner.display_name) || "شريكك") + "</div>" +
+      '<div class="card tight"><div class="muted small">' + esc(pName()) + "</div>" +
       (theirs ? "<div>" + esc(theirs.text) + "</div>" : '<div class="muted">لسه مكتبش حاجة</div>') + "</div>";
     $("#gr-save").addEventListener("click", async function () {
       var v = $("#gr-input").value.trim();
@@ -1664,7 +1675,7 @@
   }
   async function renderPrayers() {
     var d = await prayersData();
-    var pname = (S.partner && S.partner.display_name) || "شريكك";
+    var pname = pName();
     var me = {};
     PRAYERS.forEach(function (p) { me[p.k] = !!(d.mine && d.mine[p.k]); });
     function countText() { return arNum(pCount(me)) + " من 5"; }
@@ -1715,7 +1726,7 @@
     } catch (e) { toast("مش اتبعتت"); return false; }
   }
   async function renderNudge() {
-    var pname = (S.partner && S.partner.display_name) || "شريكك";
+    var pname = pName();
     $("#page").innerHTML =
       '<div class="card"><div class="muted small">اختار حاجة جاهزة تبعتها لـ' + esc(pname) + ' بضغطة، من غير أي كتابة. هتشوفها كارت جوه التطبيق.</div></div>' +
       '<div class="grid">' + MEMOS.map(function (m, i) {
@@ -1726,7 +1737,7 @@
     });
   }
   async function renderRemind() {
-    var pname = (S.partner && S.partner.display_name) || "شريكك";
+    var pname = pName();
     var r = await sb.from("nudges").select("id,kind,label,created_at,from_user,to_user").eq("couple_id", S.couple.id).order("created_at", { ascending: false }).limit(8);
     var rows = (r.data || []).filter(function (x) { return x.kind !== "remember"; });
     $("#page").innerHTML =
@@ -1814,7 +1825,7 @@
     var rows = r.data || [];
     var mine = rows.filter(function (x) { return x.user_id === S.user.id; })[0];
     var theirs = rows.filter(function (x) { return x.user_id !== S.user.id; })[0];
-    var pname = (S.partner && S.partner.display_name) || "شريكك";
+    var pname = pName();
     $("#page").innerHTML =
       '<div class="card"><div class="muted small">دعوتك لـ' + esc(pname) + "</div>" +
         '<textarea id="dua-in" rows="4" placeholder="اكتب دعوة من قلبك…">' + esc(mine ? mine.text : "") + "</textarea>" +
@@ -1893,7 +1904,7 @@
   }
   async function renderPiggy() {
     var d = await piggyData();
-    var pname = (S.partner && S.partner.display_name) || "شريكك";
+    var pname = pName();
     var pct = d.target > 0 ? Math.min(100, Math.round((d.total / d.target) * 100)) : 0;
     var left = Math.max(0, d.target - d.total);
     var log = d.rows.map(function (x) {
@@ -1948,7 +1959,7 @@
 
   /* ---------- إشعارات ---------- */
   async function notifItems() {
-    var pname = (S.partner && S.partner.display_name) || "شريكك";
+    var pname = pName();
     var out = [];
     try {
       var res = await Promise.all([
@@ -2098,7 +2109,7 @@
     async function wirdPanelHtml() {
       var sh = await wirdSharedRow();
       var prog = await wirdBoth();
-      var pname = (S.partner && S.partner.display_name) || "شريكك";
+      var pname = pName();
       if (!sh) {
         return '<div class="card"><div class="tt" style="font-weight:600">وردنا</div>' +
           '<div class="muted small" style="margin-top:6px">ورد واحد للاتنين: 5 آيات كل يوم من نفس المكان، وكل واحد بيشوف التاني وقف عند فين.</div>' +
@@ -2418,7 +2429,7 @@
     var rows = r.data || [];
     var mine = rows.find(function (x) { return x.answerer === S.user.id; });
     var theirs = rows.find(function (x) { return x.answerer !== S.user.id; });
-    var who = (S.partner && S.partner.display_name) || "شريكك";
+    var who = pName();
     var html = '<div class="card"><div class="cd-label">سؤال النهاردة عن ' + esc(who) + '</div>' +
       '<div style="font-weight:600;font-size:17px;margin-bottom:12px">' + esc(QUIZ[qi]) + "</div>";
     if (!mine) {
@@ -2448,9 +2459,9 @@
   async function renderMe() {
     var counts = await sb.from("items").select("id", { count: "exact", head: true }).eq("couple_id", S.couple.id);
     $("#page").innerHTML =
-      '<div class="card center"><div class="avatar" style="margin:0 auto 10px;width:52px;height:52px;border-radius:18px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:20px">' + esc((S.profile.display_name || "؟").charAt(0)) + "</div>" +
-      "<h2>" + esc(S.profile.display_name || "") + "</h2>" +
-      '<div class="muted small">مربوط مع ' + esc((S.partner && S.partner.display_name) || "شريكك") + "</div></div>" +
+      '<div class="card center"><div class="avatar" style="margin:0 auto 10px;width:52px;height:52px;border-radius:18px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:20px">' + esc((myName() || "؟").charAt(0)) + "</div>" +
+      "<h2>" + esc(myName()) + "</h2>" +
+      '<div class="muted small">مربوط مع ' + esc(pName()) + "</div></div>" +
       '<div class="list">' +
         '<div class="li"><div class="txt"><div class="tt">كود الربط</div><div class="ts">ابعته لشريكك يدخله عند الربط</div></div>' +
           '<div class="row" style="gap:8px;align-items:center"><span class="big-code small">' + esc(S.couple.invite_code) + "</span>" +
