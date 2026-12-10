@@ -543,3 +543,160 @@ input[type=date]:focus,input[type=number]:focus,textarea:focus{
 #reserr,#bootfail{position:fixed;left:0;right:0;z-index:99999;padding:9px 12px;background:#b04a41;color:#fff;font-size:12px;line-height:1.65;text-align:center;direction:rtl}
 #reserr{top:0;display:none}
 #bootfail{top:0}
+
+/* ============================================================
+   v82 — روح ورق الكولاج (نفس روح دعوات الفرح): ورق كريمي منقّط،
+   حدود حبر غامقة، ظل صلب، ألوان باستيل، و خط Baloo السميك.
+   ============================================================ */
+:root{
+  --ink:#2C1B4A;
+  --ink-2:#46325F;
+  --muted:#6B5A78;
+  --accent:#E8568B;
+  --accent-2:#F79CBC;
+  --accent-soft:rgba(255,255,255,.78);
+  --ok:#3E9E7E;
+  --danger:#C9314F;
+  --paper:#FDF4E6;
+  --card:#FFFDF7;
+  --pop:#E8568B;
+  --block:#7FD3C6;
+  --sun:#FFD166;
+  --glass:rgba(255,253,247,.9);
+  --glass-strong:#FFFDF7;
+  --glass-line:var(--ink);
+  --shadow:4px 4px 0 var(--ink);
+  --shadow-sm:3px 3px 0 var(--ink);
+  --r:20px;
+  --font:"Baloo Bhaijaan 2","IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+}
+html,body{background:var(--paper)}
+body{
+  font-family:var(--font);font-weight:500;color:var(--ink);font-size:15.5px;line-height:1.8;
+  background-color:var(--paper);
+  background-image:radial-gradient(circle,rgba(44,27,74,.14) 1px,transparent 1.7px);
+  background-size:16px 16px;background-attachment:fixed;background-repeat:repeat;
+}
+.aurora{display:none!important}
+h1,h2,h3,.brand,.card-title,.status-big,.sheet-head strong{font-family:var(--font);font-weight:800;letter-spacing:0;color:var(--ink)}
+h1{font-size:26px}
+
+/* الكروت و اللستات */
+.panel,.card,.list,.tile,.hrow,.hgames,.pray,.mcard,.intro,.together{
+  background:var(--card)!important;
+  border:2px solid var(--ink)!important;
+  border-radius:18px!important;
+  box-shadow:var(--shadow-sm)!important;
+  background-image:none!important;
+}
+.card{padding:18px}
+.list{overflow:hidden;padding:0}
+.list .li{border-top:2px dashed rgba(44,27,74,.16)!important;border-radius:0!important;background:transparent!important}
+.list .li:first-child{border-top:0!important}
+.li{background:transparent}
+.tile{border-radius:16px!important;padding:14px 12px}
+.tile:active,.hrow:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)!important}
+.tile .ico{filter:none}
+.hrow{padding:13px 14px;margin-bottom:10px}
+.hrow .hico{background:var(--block);border:2px solid var(--ink);border-radius:12px;padding:6px 8px;line-height:1}
+.hsec{margin:20px 6px 10px}
+.hsec .hs{font-weight:800;color:var(--ink);font-size:13px;letter-spacing:0}
+
+/* عناوين الأقسام بلمسة ماركر أصفر */
+.sec-title{
+  color:var(--ink)!important;font-weight:800!important;font-size:12.5px!important;letter-spacing:.2px!important;
+  margin:24px 6px 10px!important;text-shadow:none!important;display:inline-block;
+  background:linear-gradient(transparent 58%,var(--sun) 58%,var(--sun) 92%,transparent 92%);
+  padding:0 4px;
+}
+
+/* الأزرار: حد حبر + ظل صلب + ضغطة بتحرك */
+.btn{
+  font-family:var(--font);font-weight:800!important;border:2px solid var(--ink)!important;border-radius:999px!important;
+  box-shadow:var(--shadow-sm);transition:transform .1s ease, box-shadow .1s ease, background-color .15s ease;
+  color:var(--ink);
+}
+.btn:active{transform:translate(3px,3px)!important;box-shadow:0 0 0 var(--ink)!important}
+.btn-primary{background:var(--ink)!important;color:#FFF7E8!important;box-shadow:var(--shadow-sm)}
+.btn-soft,.btn-ghost{background:var(--card)!important;color:var(--ink)!important}
+.btn-danger{background:#FFDCE6!important;color:var(--danger)!important}
+.btn-link{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--ink-2)!important;font-weight:700!important}
+.btn-link:active{transform:none!important}
+.btn-sm{border-radius:999px!important}
+
+/* الشرائح/الفلاتر */
+.chip{
+  background:var(--card)!important;border:2px solid var(--ink)!important;border-radius:999px!important;
+  color:var(--ink)!important;font-weight:700!important;box-shadow:2px 2px 0 var(--ink);
+}
+.chip.active,.chip[aria-selected="true"]{background:var(--ink)!important;color:#FFF7E8!important}
+
+/* المدخلات */
+input,textarea,select,.inp{
+  font-family:var(--font)!important;font-weight:500;color:var(--ink);
+  background:#fff!important;border:2px solid var(--ink)!important;border-radius:14px!important;
+  box-shadow:inset 0 0 0 0 transparent;
+}
+input::placeholder,textarea::placeholder{color:#9A8CA6}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--block);outline-offset:1px}
+.note-title,.note-body{border:0!important;background:transparent!important;box-shadow:none!important}
+
+/* التاب بار */
+#tabbar{
+  background:var(--paper)!important;border:2px solid var(--ink)!important;border-radius:22px!important;
+  box-shadow:4px 4px 0 var(--ink)!important;padding:6px!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+#tabbar .tab{color:var(--ink-2);font-weight:700;border-radius:16px;padding:7px 4px}
+#tabbar .tab.active{background:var(--ink);color:#FFF7E8!important;border-radius:16px}
+#tabbar .tab.active svg{stroke:#FFF7E8}
+#tabbar .tab svg{stroke:var(--ink-2)}
+
+/* الهيدر العلوي */
+#appbar{
+  background:var(--paper)!important;border-bottom:2px solid var(--ink)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;
+}
+#appbar .brand{font-weight:800}
+
+/* الشيتات */
+.sheet{background:rgba(44,27,74,.38)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.sheet-body{
+  background:var(--paper)!important;border:2px solid var(--ink)!important;border-bottom:0!important;
+  border-radius:24px 24px 0 0!important;box-shadow:0 -6px 0 rgba(44,27,74,.12)!important;
+  background-image:radial-gradient(circle,rgba(44,27,74,.10) 1px,transparent 1.6px);background-size:16px 16px;
+}
+.sheet-head strong{font-size:18px}
+.addbar{background:var(--paper)!important;border:2px solid var(--ink)!important;border-radius:16px!important;box-shadow:var(--shadow-sm)}
+
+/* التوست */
+.toast{
+  background:var(--ink)!important;color:#FFF7E8!important;border:2px solid var(--ink)!important;
+  border-radius:999px!important;box-shadow:3px 3px 0 rgba(44,27,74,.35)!important;font-weight:700;
+}
+
+/* شرائط التقدّم */
+.bar{background:#fff!important;border:2px solid var(--ink)!important;border-radius:99px!important;height:10px!important}
+.bar i,.bar>i{background:linear-gradient(90deg,var(--pop),var(--block))!important;border-radius:99px!important}
+
+/* ألبوم الصور: بولارويد بشريط لزق */
+.album{grid-gap:14px!important;gap:14px!important}
+.album img{
+  border:4px solid #fff!important;border-bottom-width:12px!important;border-radius:4px!important;
+  box-shadow:2px 5px 0 rgba(44,27,74,.3)!important;transform:rotate(-1.6deg);
+  background:var(--block);
+}
+.album > *:nth-child(2n) img{transform:rotate(1.8deg)}
+.album > *:nth-child(3n) img{transform:rotate(-2.4deg)}
+
+/* أخطاء التحميل */
+#reserr{background:#FFDCE6!important;color:var(--danger)!important;border-bottom:2px solid var(--ink);
+  font-weight:700;font-size:12.5px}
+#bootfail{background:#FFDCE6!important;color:var(--danger)!important;border-bottom:2px solid var(--ink);font-weight:700}
+
+/* الشاشات الداخلية و النصوص */
+.muted{color:var(--muted)!important}
+.small{font-size:12.5px}
+.nf,.empty{color:var(--muted)}
+.pgrid .card,.vopt,.qinline{border:2px solid var(--ink)!important;border-radius:14px!important;background:#fff!important}
+.vopt.active{border-color:var(--ink)!important;background:#FFEFF4!important}
