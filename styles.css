@@ -721,3 +721,20 @@ input:focus,textarea:focus,select:focus{outline:3px solid var(--block);outline-o
 .qtab{border:2px solid var(--ink)!important;border-radius:999px!important;background:var(--card)!important;font-weight:700}
 .qtab.active{background:var(--ink)!important;color:#FFF7E8!important}
 .addbar .btn-primary,.addbar button{border-radius:50%!important}
+
+/* v84 — تلميع: أزرار صغيرة بحد حبر + شريط التحديث */
+.sheet-body .btn-sm,.card .btn-sm,.addbar .btn-sm,.hrow .btn-sm{
+  border:2px solid var(--ink)!important;box-shadow:2px 2px 0 var(--ink)!important;border-radius:999px!important;
+  font-weight:800!important;
+}
+.sheet-body .btn-sm:active,.card .btn-sm:active{transform:translate(2px,2px)!important;box-shadow:0 0 0 var(--ink)!important}
+#updbar{
+  position:fixed;left:12px;right:12px;top:10px;z-index:99998;display:flex;align-items:center;gap:10px;
+  justify-content:space-between;background:var(--sun);color:var(--ink);border:2px solid var(--ink);
+  border-radius:999px;padding:9px 10px 9px 16px;box-shadow:3px 3px 0 var(--ink);
+  font-family:var(--font);font-weight:800;font-size:13px;direction:rtl;
+}
+#updbar button{
+  font-family:var(--font);font-weight:800;font-size:13px;background:var(--ink);color:#FFF7E8;
+  border:2px solid var(--ink);border-radius:999px;padding:6px 16px;cursor:pointer;
+}
