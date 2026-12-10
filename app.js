@@ -51,7 +51,7 @@
     memories: { t: "ذكرياتنا", ico: "📸", sub: "سجل بالتاريخ", ph: "ذكرى…", date: true }
   };
 
-  var APP_V = "76";
+  var APP_V = "77";
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { try { showDebugBar(); } catch (e) {} });
   else setTimeout(function () { try { showDebugBar(); } catch (e) {} }, 0);
   window.__lastErr = window.__lastErr || "";
@@ -318,7 +318,6 @@
         showUnpairNote(purge.removed
           ? "إلغاء الربط ما كملش. اتمسح " + arNum(purge.removed) + " صورة من التخزين، والباقي لسه موجود، وانتوا لسه مربوطين. جرّب تاني وهيكمّل من مكانه."
           : "إلغاء الربط ما كملش، ومفيش صور اتمسحت. انتوا لسه مربوطين. جرّب تاني.", true);
-        toast("إلغاء الربط ما كملش");
         return;
       }
       _unpairPartial = 0;
@@ -329,6 +328,7 @@
     if (S.ch) { try { sb.removeChannel(S.ch); } catch (e) {} S.ch = null; }
     S.couple = null; S.partner = null; S.route = { name: "home", kind: null };
     if (S.profile) { S.profile.couple_id = null; S.profile.status_text = null; }
+    var _ss = $("#sheet-settings"); if (_ss) _ss.hidden = true;
     toast(purge.removed
       ? "اتفك الربط، والمساحة والصور اتمسحوا (" + arNum(purge.removed) + " صورة)"
       : "اتفك الربط، والمساحة اتمسحت");
