@@ -51,7 +51,7 @@
     memories: { t: "ذكرياتنا", ico: "📸", sub: "سجل بالتاريخ", ph: "ذكرى…", date: true }
   };
 
-  var APP_V = "79";
+  var APP_V = "80";
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { try { showDebugBar(); } catch (e) {} });
   else setTimeout(function () { try { showDebugBar(); } catch (e) {} }, 0);
   window.__lastErr = window.__lastErr || "";
@@ -587,9 +587,9 @@
   async function verseQuestions() {
     var seed = gSeed("vq" + (S.couple ? S.couple.id : "") + dayIndex());
     var r = rng(seed);
-    var surahs = shuffle(G_SURAHS.slice(), r).slice(0, 3);
+    var surahs = shuffle(G_SURAHS.slice(), r);
     var pool = [], lastE = "";
-    for (var i = 0; i < surahs.length; i++) {
+    for (var i = 0; i < surahs.length && pool.length < 60; i++) {
       var d = null;
       try { d = await loadSurah(surahs[i]); } catch (e) { d = null; lastE = (e && e.message) || String(e); }
       if (!d) continue;
@@ -793,9 +793,9 @@
   async function wordQuestions() {
     var seed = gSeed("wq" + (S.couple ? S.couple.id : "") + dayIndex());
     var r = rng(seed);
-    var surahs = shuffle(G_SURAHS.slice(), r).slice(0, 4);
+    var surahs = shuffle(G_SURAHS.slice(), r);
     var pool = [], lastE = "";
-    for (var i = 0; i < surahs.length; i++) {
+    for (var i = 0; i < surahs.length && pool.length < 45; i++) {
       var d = null;
       try { d = await loadSurah(surahs[i]); } catch (e) { d = null; lastE = (e && e.message) || String(e); }
       if (!d) continue;
