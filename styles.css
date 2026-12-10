@@ -537,3 +537,5 @@ input[type=date]:focus,input[type=number]:focus,textarea:focus{
 .hsec{margin:7px 10px 3px}
 .hrow{min-height:35px;padding:4px 12px}
 .hgames summary{min-height:35px}
+
+.unpair-warn{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,236,234,.9);color:var(--danger);font-size:13px;line-height:1.7}
