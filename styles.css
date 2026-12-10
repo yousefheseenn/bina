@@ -700,3 +700,24 @@ input:focus,textarea:focus,select:focus{outline:3px solid var(--block);outline-o
 .nf,.empty{color:var(--muted)}
 .pgrid .card,.vopt,.qinline{border:2px solid var(--ink)!important;border-radius:14px!important;background:#fff!important}
 .vopt.active{border-color:var(--ink)!important;background:#FFEFF4!important}
+
+/* v82b — تلميع: أزرار الهيدر، عناوين أقسام الهب، و حبات الصلاة */
+#appbar .icon-btn{
+  background:var(--card)!important;border:2px solid var(--ink)!important;border-radius:50%!important;
+  box-shadow:2px 2px 0 var(--ink)!important;color:var(--ink)!important;width:38px;height:38px;
+}
+#appbar .icon-btn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)!important}
+#appbar .bell-dot{background:var(--pop)!important;border:2px solid var(--ink)}
+#appbar .appbar-title{font-weight:800;font-size:17px}
+#page .hsec{
+  font-weight:800!important;font-size:12.5px!important;color:var(--ink)!important;letter-spacing:0!important;
+  margin:20px 6px 9px!important;display:inline-block;padding:0 5px;
+  background:linear-gradient(transparent 58%,var(--sun) 58%,var(--sun) 92%,transparent 92%);
+}
+.pray .pdot,.pray .p,.pgrid .pg{
+  border:2px solid var(--ink)!important;border-radius:14px!important;background:#fff!important;
+}
+.pray .on,.pray .done,.pgrid .pg.on{background:var(--block)!important;color:var(--ink)!important}
+.qtab{border:2px solid var(--ink)!important;border-radius:999px!important;background:var(--card)!important;font-weight:700}
+.qtab.active{background:var(--ink)!important;color:#FFF7E8!important}
+.addbar .btn-primary,.addbar button{border-radius:50%!important}
