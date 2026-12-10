@@ -51,7 +51,7 @@
     memories: { t: "ذكرياتنا", ico: "📸", sub: "سجل بالتاريخ", ph: "ذكرى…", date: true }
   };
 
-  var APP_V = "78";
+  var APP_V = "79";
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { try { showDebugBar(); } catch (e) {} });
   else setTimeout(function () { try { showDebugBar(); } catch (e) {} }, 0);
   window.__lastErr = window.__lastErr || "";
@@ -588,10 +588,10 @@
     var seed = gSeed("vq" + (S.couple ? S.couple.id : "") + dayIndex());
     var r = rng(seed);
     var surahs = shuffle(G_SURAHS.slice(), r).slice(0, 3);
-    var pool = [];
+    var pool = [], lastE = "";
     for (var i = 0; i < surahs.length; i++) {
       var d = null;
-      try { d = await loadSurah(surahs[i]); } catch (e) { d = null; }
+      try { d = await loadSurah(surahs[i]); } catch (e) { d = null; lastE = (e && e.message) || String(e); }
       if (!d) continue;
       (d.ayahs || []).forEach(function (a) {
         var sp = splitAyah(a.t);
@@ -600,7 +600,7 @@
         }
       });
     }
-    if (pool.length < 8) throw new Error("no-verses");
+    if (pool.length < 8) throw new Error(lastE || "مفيش آيات كفاية");
     shuffle(pool, r);
     var picked = pool.slice(0, 5);
     return picked.map(function (q) {
@@ -794,16 +794,16 @@
     var seed = gSeed("wq" + (S.couple ? S.couple.id : "") + dayIndex());
     var r = rng(seed);
     var surahs = shuffle(G_SURAHS.slice(), r).slice(0, 4);
-    var pool = [];
+    var pool = [], lastE = "";
     for (var i = 0; i < surahs.length; i++) {
       var d = null;
-      try { d = await loadSurah(surahs[i]); } catch (e) { d = null; }
+      try { d = await loadSurah(surahs[i]); } catch (e) { d = null; lastE = (e && e.message) || String(e); }
       if (!d) continue;
       (d.ayahs || []).forEach(function (a) {
         if (a.t && a.t.length > 40 && a.t.length < 180) pool.push({ name: d.name, a: a.n, t: a.t });
       });
     }
-    if (pool.length < 10) throw new Error("no-words");
+    if (pool.length < 10) throw new Error(lastE || "مفيش كلمات كفاية");
     shuffle(pool, r);
     var qs = [];
     for (var j = 0; j < pool.length && qs.length < 5; j++) {
