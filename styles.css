@@ -770,3 +770,16 @@ input:focus,textarea:focus,select:focus{outline:3px solid var(--block);outline-o
 .wdot{border:2px solid var(--ink)!important;border-radius:6px!important}
 .wdot.on{background:var(--block)!important}
 .xbtn{border:2px solid var(--ink)!important;border-radius:50%!important;background:var(--card)!important;box-shadow:2px 2px 0 var(--ink)!important;color:var(--ink)!important}
+
+/* v86 — أزرار الصفوف الصغيرة (.hact) بنفس حد الحبر */
+.hact{
+  border:2px solid var(--ink)!important;background:var(--accent)!important;color:#fff!important;
+  border-radius:999px!important;box-shadow:2px 2px 0 var(--ink)!important;font-weight:800!important;
+  font-family:var(--font)!important;padding:6px 14px!important;
+}
+.hact:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)!important}
+.hact.ghost{background:var(--card)!important;color:var(--ink)!important}
+.hact.on{background:var(--ink)!important;color:#FFF7E8!important}
+.hinput{border:2px solid var(--ink)!important;border-radius:12px!important;background:#fff!important;font-family:var(--font)!important}
+.hrow2{border-bottom:2px dashed rgba(44,27,74,.14)!important}
+.hrow2:last-child{border-bottom:0!important}
