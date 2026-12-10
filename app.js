@@ -51,10 +51,58 @@
     memories: { t: "ذكرياتنا", ico: "📸", sub: "سجل بالتاريخ", ph: "ذكرى…", date: true }
   };
 
-  var APP_V = "77";
+  var APP_V = "78";
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { try { showDebugBar(); } catch (e) {} });
   else setTimeout(function () { try { showDebugBar(); } catch (e) {} }, 0);
   window.__lastErr = window.__lastErr || "";
+  window.__booted = 1;
+  // أساس المسارات: بيتاخد من مكان ملف app.js نفسه، عشان الصفحة تفتح من أي مدخل
+  // (من غير سلاش في الآخر، أو من متصفح واتساب) وملفاتها تلاقي بعضها.
+  var ASSET_BASE = (function () {
+    try {
+      var sc = document.currentScript && document.currentScript.src;
+      if (!sc) {
+        var all = document.getElementsByTagName("script");
+        for (var i = all.length - 1; i >= 0; i--) { if (/app\.js/.test(all[i].src || "")) { sc = all[i].src; break; } }
+      }
+      if (sc) return sc.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
+    } catch (e) {}
+    try { return new URL("./", location.href).href; } catch (e2) {}
+    return "./";
+  })();
+  function showResErr(msg) {
+    try {
+      var el = document.getElementById("reserr");
+      if (!el) {
+        el = document.createElement("div"); el.id = "reserr";
+        el.addEventListener("click", function () { el.style.display = "none"; });
+        (document.body || document.documentElement).appendChild(el);
+      }
+      el.textContent = msg;
+      el.style.display = "block";
+    } catch (e) {}
+  }
+  function noteResErr(msg) {
+    try { window.__lastErr = msg + " @ " + new Date().toLocaleTimeString("ar-EG"); } catch (e) {}
+    showResErr(msg);
+  }
+  function resErr(path, code) {
+    var m = code ? ("فشل تحميل " + path + " — " + code) : ("فشل تحميل " + path + " — الشبكة");
+    noteResErr(m);
+    return new Error(m);
+  }
+  function shortName(u) {
+    var n = String(u || "").split("?")[0].split("#")[0].split("/");
+    return n[n.length - 1] || String(u || "");
+  }
+  window.addEventListener("error", function (e) {
+    var t = e && e.target;
+    if (!t || t === window || !t.tagName) return;
+    var tag = String(t.tagName).toUpperCase();
+    if (tag === "SCRIPT" || tag === "LINK" || tag === "IMG") {
+      noteResErr("فشل تحميل " + shortName(t.src || t.href) + (tag === "IMG" ? " — الصورة مش موجودة" : " — الملف مش موجود"));
+    }
+  }, true);
   window.addEventListener("error", function (e) { try { window.__lastErr = String((e && e.message) || "error") + " @ " + new Date().toLocaleTimeString("ar-EG"); } catch (x) {} });
   window.addEventListener("unhandledrejection", function (e) { try { var r = e && e.reason; window.__lastErr = String((r && (r.message || r)) || "promise") + " @ " + new Date().toLocaleTimeString("ar-EG"); } catch (x) {} });
   function showDebugBar() {
@@ -484,16 +532,21 @@
   /* ===== games ===== */
   function fetchT(url, ms) {
     ms = ms || 9000;
-    if (typeof AbortController === "undefined" || typeof fetch !== "function") return Promise.reject(new Error("no-fetch"));
+    if (typeof AbortController === "undefined" || typeof fetch !== "function") return Promise.reject(resErr(url, "المتصفح مش بيدعم التحميل"));
+    var full = /^https?:/i.test(url) ? url : (ASSET_BASE + url);
     var ctl = new AbortController();
     var timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, ms);
-    return fetch(url, { signal: ctl.signal, cache: "force-cache" }).then(function (r) {
+    return fetch(full, { signal: ctl.signal, cache: "force-cache" }).then(function (r) {
       clearTimeout(timer);
-      if (!r || !r.ok) throw new Error("bad-status");
+      if (!r || !r.ok) throw resErr(url, r ? r.status : 0);
       var ct = (r.headers && r.headers.get && r.headers.get("content-type")) || "";
-      if (ct && ct.indexOf("json") < 0) throw new Error("not-json");
-      return r.json();
-    }, function (e) { clearTimeout(timer); throw e; });
+      if (ct && ct.indexOf("json") < 0) throw resErr(url, "الملف مش JSON");
+      return r.json().catch(function () { throw resErr(url, "الملف مش JSON"); });
+    }, function (e) {
+      clearTimeout(timer);
+      if (e && e.message && e.message.indexOf("فشل تحميل") === 0) throw e;
+      throw resErr(url, (e && e.name === "AbortError") ? "مهلة طويلة" : 0);
+    });
   }
   function gameError(pg, msg, onRetry) {
     pg.innerHTML = '<div class="card center" data-loading="1"><div style="font-size:16px;font-weight:700;margin-bottom:6px">' +
@@ -579,7 +632,7 @@
     if (!VG.qs) {
       pg.innerHTML = '<div class="card" data-loading="1"><div class="muted small">لحظة… بنجهز ٥ أسئلة من المصحف</div></div>';
       try { VG.qs = await verseQuestions(); }
-      catch (e) { VG.day = null; return gameError(pg, "مش قادرين نجيب الآيات دلوقتي"); }
+      catch (e) { VG.day = null; return gameError(pg, "مش قادرين نجيب الآيات دلوقتي — " + ((e && e.message) || "الشبكة")); }
     }
     var rows = await gameRows("verse");
     var mine = rows.find(function (x) { return x.user_id === S.user.id; });
@@ -697,7 +750,7 @@
     if (!MG.pairs) {
       pg.innerHTML = '<div class="card" data-loading="1"><div class="muted small">بنحضّر الكروت…</div></div>';
       try { MG.pairs = await adhkarPairs(); }
-      catch (e) { MG.day = null; return gameError(pg, "مش قادرين نجيب الأذكار دلوقتي"); }
+      catch (e) { MG.day = null; return gameError(pg, "مش قادرين نجيب الأذكار دلوقتي — " + ((e && e.message) || "الشبكة")); }
       var deck = [];
       MG.pairs.forEach(function (p) {
         deck.push({ p: p.id, txt: p.a });
@@ -773,7 +826,7 @@
     if (!WG.qs) {
       pg.innerHTML = '<div class="card" data-loading="1"><div class="muted small">لحظة… بنجهز ٥ كلمات من المصحف</div></div>';
       try { WG.qs = await wordQuestions(); }
-      catch (e) { WG.day = null; return gameError(pg, "مش قادرين نجيب الكلمات دلوقتي"); }
+      catch (e) { WG.day = null; return gameError(pg, "مش قادرين نجيب الكلمات دلوقتي — " + ((e && e.message) || "الشبكة")); }
     }
     var rows = await gameRows("wordgame");
     var theirs = rows.find(function (x) { return x.user_id !== S.user.id; });
@@ -1923,19 +1976,19 @@
   function arNum(n) { try { return Number(n).toLocaleString("en-US"); } catch (e) { return String(n); } }
   async function qIndex() {
     if (QIDX) return QIDX;
-    var r = await fetch("quran/index.json", { cache: "force-cache" });
+    var r = await fetch(ASSET_BASE + "quran/index.json", { cache: "force-cache" });
     QIDX = await r.json();
     return QIDX;
   }
   async function qSurah(n) {
     if (QSUR[n]) return QSUR[n];
-    var r = await fetch("quran/s/" + pad3(n) + ".json", { cache: "force-cache" });
+    var r = await fetch(ASSET_BASE + "quran/s/" + pad3(n) + ".json", { cache: "force-cache" });
     QSUR[n] = await r.json();
     return QSUR[n];
   }
   async function qSearchIndex() {
     if (QSEARCH) return QSEARCH;
-    var r = await fetch("quran/search.json", { cache: "force-cache" });
+    var r = await fetch(ASSET_BASE + "quran/search.json", { cache: "force-cache" });
     QSEARCH = await r.json();
     return QSEARCH;
   }
@@ -2259,7 +2312,7 @@
 
   async function renderAdhkar() {
     if (!ADH) {
-      var r = await fetch("adhkar.json", { cache: "force-cache" });
+      var r = await fetch(ASSET_BASE + "adhkar.json", { cache: "force-cache" });
       ADH = await r.json();
     }
     var key = "adh-" + todayKey();
